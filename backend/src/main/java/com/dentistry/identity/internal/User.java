@@ -127,6 +127,15 @@ class User {
         this.passwordHash = passwordHash;
     }
 
+    void rename(String fullName) {
+        this.fullName = fullName;
+    }
+
+    /** "Removing" a user: the account stays so old records still show who did what. */
+    void setActive(boolean active) {
+        this.active = active;
+    }
+
     Long getId() { return id; }
     String getUsername() { return username; }
     String getFullName() { return fullName; }
