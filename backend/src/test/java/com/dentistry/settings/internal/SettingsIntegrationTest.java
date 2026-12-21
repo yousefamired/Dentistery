@@ -1,6 +1,6 @@
 package com.dentistry.settings.internal;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static com.dentistry.TestRequests.xsrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -46,7 +46,7 @@ class SettingsIntegrationTest {
     }
 
     ResultActions putAsAdmin(String json) throws Exception {
-        return mvc.perform(put("/api/settings").with(csrf()).with(user("boss").roles("ADMIN"))
+        return mvc.perform(put("/api/settings").with(xsrf()).with(user("boss").roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
@@ -69,7 +69,7 @@ class SettingsIntegrationTest {
 
     @Test
     void onlyAdminUpdates() throws Exception {
-        mvc.perform(put("/api/settings").with(csrf()).with(user("dr").roles("DENTIST"))
+        mvc.perform(put("/api/settings").with(xsrf()).with(user("dr").roles("DENTIST"))
                         .contentType(MediaType.APPLICATION_JSON).content(settings("1.50", "USD", 4)))
                 .andExpect(status().isForbidden());
 

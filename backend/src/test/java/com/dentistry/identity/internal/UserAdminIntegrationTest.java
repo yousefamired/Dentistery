@@ -1,6 +1,6 @@
 package com.dentistry.identity.internal;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static com.dentistry.TestRequests.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -47,12 +47,12 @@ class UserAdminIntegrationTest {
     }
 
     ResultActions createUser(String json) throws Exception {
-        return mvc.perform(post("/api/users").with(csrf()).cookie(adminSession)
+        return mvc.perform(post("/api/users").with(xsrf()).cookie(adminSession)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     ResultActions updateUser(long id, String json) throws Exception {
-        return mvc.perform(put("/api/users/" + id).with(csrf()).cookie(adminSession)
+        return mvc.perform(put("/api/users/" + id).with(xsrf()).cookie(adminSession)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
@@ -186,7 +186,7 @@ class UserAdminIntegrationTest {
         var oldSession = support.login("dr.omar", "omar-pass-1");
         jdbc.update("update app_user set locked_until = now() + interval '10 minutes' where username = 'dr.omar'");
 
-        mvc.perform(post("/api/users/" + dentist.getId() + "/password-reset").with(csrf()).cookie(adminSession)
+        mvc.perform(post("/api/users/" + dentist.getId() + "/password-reset").with(xsrf()).cookie(adminSession)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"newPassword\":\"brand-new-pass\"}"))
                 .andExpect(status().isNoContent());
 

@@ -1,6 +1,6 @@
 package com.dentistry.identity.internal;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static com.dentistry.TestRequests.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,7 +43,7 @@ class IdentityTestSupport {
 
     /** Logs in and returns the session cookie. */
     Cookie login(String username, String password) throws Exception {
-        var result = mvc.perform(post("/api/auth/login").with(csrf())
+        var result = mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson(username, password)))
                 .andExpect(status().isOk())

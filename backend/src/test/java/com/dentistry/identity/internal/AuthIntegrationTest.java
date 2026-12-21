@@ -2,7 +2,7 @@ package com.dentistry.identity.internal;
 
 import static com.dentistry.identity.internal.IdentityTestSupport.loginJson;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static com.dentistry.TestRequests.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -46,7 +46,7 @@ class AuthIntegrationTest {
 
     @Test
     void correctPasswordReturnsMeAndSessionCookie() throws Exception {
-        mvc.perform(post("/api/auth/login").with(csrf())
+        mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("Ahmed", "correct-horse")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("ahmed"))
@@ -58,7 +58,7 @@ class AuthIntegrationTest {
 
     @Test
     void wrongPasswordReturns401InvalidCredentials() throws Exception {
-        mvc.perform(post("/api/auth/login").with(csrf())
+        mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "wrong")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("invalid_credentials"));
@@ -66,10 +66,10 @@ class AuthIntegrationTest {
 
     @Test
     void unknownUserAndWrongPasswordGiveIdenticalBodies() throws Exception {
-        String wrongPassword = mvc.perform(post("/api/auth/login").with(csrf())
+        String wrongPassword = mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "wrong")))
                 .andExpect(status().isUnauthorized()).andReturn().getResponse().getContentAsString();
-        String unknownUser = mvc.perform(post("/api/auth/login").with(csrf())
+        String unknownUser = mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("nobody", "wrong")))
                 .andExpect(status().isUnauthorized()).andReturn().getResponse().getContentAsString();
         assertThat(unknownUser).isEqualTo(wrongPassword);
@@ -78,7 +78,7 @@ class AuthIntegrationTest {
     @Test
     void inactiveUserCannotLogIn() throws Exception {
         jdbc.update("update app_user set active = false where username = 'ahmed'");
-        mvc.perform(post("/api/auth/login").with(csrf())
+        mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "correct-horse")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("invalid_credentials"));
@@ -87,11 +87,11 @@ class AuthIntegrationTest {
     @Test
     void fiveFailuresLockThenCorrectPasswordGets423() throws Exception {
         for (int i = 0; i < 5; i++) {
-            mvc.perform(post("/api/auth/login").with(csrf())
+            mvc.perform(post("/api/auth/login").with(xsrf())
                             .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "wrong")))
                     .andExpect(status().isUnauthorized());
         }
-        mvc.perform(post("/api/auth/login").with(csrf())
+        mvc.perform(post("/api/auth/login").with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "correct-horse")))
                 .andExpect(status().isLocked())
                 .andExpect(jsonPath("$.code").value("account_locked"))
@@ -101,6 +101,14 @@ class AuthIntegrationTest {
     @Test
     void meWithoutSessionIs401() throws Exception {
         mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void anonymousRequestCreatesNoSession() throws Exception {
+        mvc.perform(get("/api/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(cookie().doesNotExist("SESSION"));
+        assertThat(jdbc.queryForObject("select count(*) from spring_session", Long.class)).isZero();
     }
 
     @Test
@@ -124,14 +132,14 @@ class AuthIntegrationTest {
     void logoutEndsSession() throws Exception {
         var session = support.login("ahmed", "correct-horse");
         mvc.perform(get("/api/me").cookie(session)).andExpect(status().isOk());
-        mvc.perform(post("/api/auth/logout").with(csrf()).cookie(session)).andExpect(status().isNoContent());
+        mvc.perform(post("/api/auth/logout").with(xsrf()).cookie(session)).andExpect(status().isNoContent());
         mvc.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void languageChangePersists() throws Exception {
         var session = support.login("ahmed", "correct-horse");
-        mvc.perform(put("/api/me/language").with(csrf()).cookie(session)
+        mvc.perform(put("/api/me/language").with(xsrf()).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"language\":\"en\"}"))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/me").cookie(session))
@@ -141,7 +149,7 @@ class AuthIntegrationTest {
     @Test
     void passwordChangeRequiresCurrentPassword() throws Exception {
         var session = support.login("ahmed", "correct-horse");
-        mvc.perform(put("/api/me/password").with(csrf()).cookie(session)
+        mvc.perform(put("/api/me/password").with(xsrf()).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"currentPassword\":\"wrong\",\"newPassword\":\"new-password-1\"}"))
                 .andExpect(status().isBadRequest())
@@ -151,7 +159,7 @@ class AuthIntegrationTest {
     @Test
     void shortNewPasswordIsRejected() throws Exception {
         var session = support.login("ahmed", "correct-horse");
-        mvc.perform(put("/api/me/password").with(csrf()).cookie(session)
+        mvc.perform(put("/api/me/password").with(xsrf()).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"currentPassword\":\"correct-horse\",\"newPassword\":\"1234567\"}"))
                 .andExpect(status().isBadRequest())
@@ -161,7 +169,7 @@ class AuthIntegrationTest {
     @Test
     void passwordChangeLetsUserLogInWithNewPassword() throws Exception {
         var session = support.login("ahmed", "correct-horse");
-        mvc.perform(put("/api/me/password").with(csrf()).cookie(session)
+        mvc.perform(put("/api/me/password").with(xsrf()).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"currentPassword\":\"correct-horse\",\"newPassword\":\"new-password-1\"}"))
                 .andExpect(status().isNoContent());

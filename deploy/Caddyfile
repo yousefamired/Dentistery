@@ -1,0 +1,16 @@
+# One address for everything: the app's files and its API, so the session cookie is same-site.
+# SITE_ADDRESS=localhost (or the PC's IP) gets an automatic certificate from Caddy's own local CA;
+# a real domain gets a public certificate. How phones trust it during the trial is still open (spec §10).
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
