@@ -1,0 +1,16 @@
+# Development database only. Start it with:
+#   docker compose -f deploy/docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: dentistry
+      POSTGRES_USER: dentistry
+      POSTGRES_PASSWORD: dentistry
+    ports:
+      - "5432:5432"
+    volumes:
+      - devdbdata:/var/lib/postgresql
+
+volumes:
+  devdbdata:

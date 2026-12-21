@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: dentistry
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dentistry}
+    username: ${DB_USERNAME:dentistry}
+    password: ${DB_PASSWORD:dentistry}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  session:
+    jdbc:
+      initialize-schema: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
