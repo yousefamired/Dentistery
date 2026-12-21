@@ -1,6 +1,4 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,11 +7,10 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { catchError, of } from 'rxjs';
-import { ClinicSettings } from '../core/api/models';
 import { AuthService } from '../core/auth/auth.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { ChangePasswordDialog } from '../features/account/change-password.dialog';
+import { SettingsApi } from '../features/settings/settings.api';
 
 @Component({
   selector: 'app-shell',
@@ -64,9 +61,12 @@ export class ShellComponent {
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly settings = toSignal(
-    inject(HttpClient).get<ClinicSettings>('/api/settings').pipe(catchError(() => of(null))),
-  );
+  private readonly settingsApi = inject(SettingsApi);
+  protected readonly settings = this.settingsApi.current;
+
+  constructor() {
+    this.settingsApi.get().subscribe({ error: () => undefined }); // the name falls back to "Clinic"
+  }
 
   toggleLanguage(): void {
     this.auth.setLanguage(this.language.current() === 'ar' ? 'en' : 'ar').subscribe();
