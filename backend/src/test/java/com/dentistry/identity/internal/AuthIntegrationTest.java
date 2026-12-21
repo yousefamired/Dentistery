@@ -13,7 +13,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.dentistry.TestcontainersConfiguration;
 import com.dentistry.identity.Permission;
 import com.dentistry.identity.Role;
+import java.util.ArrayList;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,6 +103,30 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.lockedUntil").exists());
     }
 
+    /** Review finding: without a row lock, parallel attempts overwrite each other's counter. */
+    @Test
+    void parallelWrongPasswordsStillLockTheAccount() throws Exception {
+        int attempts = 8;
+        var pool = Executors.newFixedThreadPool(attempts);
+        var start = new CountDownLatch(1);
+        var results = new ArrayList<Future<Integer>>();
+        for (int i = 0; i < attempts; i++) {
+            results.add(pool.submit(() -> {
+                start.await();
+                return mvc.perform(post("/api/auth/login").with(xsrf())
+                                .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "wrong")))
+                        .andReturn().getResponse().getStatus();
+            }));
+        }
+        start.countDown();
+        for (var r : results) r.get(60, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        mvc.perform(post("/api/auth/login").with(xsrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(loginJson("ahmed", "correct-horse")))
+                .andExpect(status().isLocked());
+    }
+
     @Test
     void meWithoutSessionIs401() throws Exception {
         mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
@@ -174,6 +203,19 @@ class AuthIntegrationTest {
                         .content("{\"currentPassword\":\"correct-horse\",\"newPassword\":\"new-password-1\"}"))
                 .andExpect(status().isNoContent());
         support.login("ahmed", "new-password-1");
+    }
+
+    /** Review finding: someone who changes their password expects their other devices to be logged out. */
+    @Test
+    void passwordChangeEndsOtherSessionsButKeepsThisOne() throws Exception {
+        var here = support.login("ahmed", "correct-horse");
+        var otherDevice = support.login("ahmed", "correct-horse");
+        mvc.perform(put("/api/me/password").with(xsrf()).cookie(here)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"correct-horse\",\"newPassword\":\"new-password-1\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/me").cookie(otherDevice)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me").cookie(here)).andExpect(status().isOk());
     }
 
     @Test

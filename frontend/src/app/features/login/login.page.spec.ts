@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router, provideRouter } from '@angular/router';
 import { testTransloco } from '../../../testing/test-transloco';
 import { me } from '../../../testing/fixtures';
+import { AuthService } from '../../core/auth/auth.service';
 import { LoginPage } from './login.page';
 
 describe('LoginPage', () => {
@@ -31,6 +32,12 @@ describe('LoginPage', () => {
     el.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   }
+
+  it('explains that the session ended', async () => {
+    TestBed.inject(AuthService).endSession();
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Your session ended. Please sign in again.');
+  });
 
   it('401 shows errors.invalid_credentials', async () => {
     await submit();

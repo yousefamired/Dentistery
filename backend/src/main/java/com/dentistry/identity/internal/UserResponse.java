@@ -10,8 +10,9 @@ import java.util.Set;
 record UserResponse(long id, String username, String fullName, Language language, Set<Role> roles,
                     Set<Permission> permissions, boolean active, Instant lockedUntil) {
 
-    static UserResponse from(User u) {
+    /** {@code lockedUntil} is only filled while the lock is still running at {@code now}. */
+    static UserResponse from(User u, Instant now) {
         return new UserResponse(u.getId(), u.getUsername(), u.getFullName(), u.getLanguage(), u.getRoles(),
-                u.getPermissions(), u.isActive(), u.getLockedUntil());
+                u.getPermissions(), u.isActive(), u.isLockedAt(now) ? u.getLockedUntil() : null);
     }
 }

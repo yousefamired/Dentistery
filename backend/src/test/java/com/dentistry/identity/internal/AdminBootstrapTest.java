@@ -33,6 +33,13 @@ class AdminBootstrapTest {
         assertThat(encoder.matches("first-admin-pass", admin.getPasswordHash())).isTrue();
     }
 
+    /** Review finding: a forgotten .env edit must not leave a publicly known admin password. */
+    @Test
+    void refusesTheExamplePlaceholderPassword() {
+        new AdminBootstrap(users, encoder, "admin", "change-me-admin-password").run(null);
+        assertThat(users.count()).isZero();
+    }
+
     @Test
     void doesNothingWithoutProperties() {
         new AdminBootstrap(users, encoder, "", "").run(null);

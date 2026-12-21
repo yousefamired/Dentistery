@@ -2,6 +2,7 @@ package com.dentistry.identity.internal;
 
 import com.dentistry.identity.Role;
 import com.dentistry.shared.web.ApiException;
+import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -17,18 +18,20 @@ class UserAdminService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final SessionRevoker sessionRevoker;
+    private final Clock clock;
 
-    UserAdminService(UserRepository users, PasswordEncoder encoder, SessionRevoker sessionRevoker) {
+    UserAdminService(UserRepository users, PasswordEncoder encoder, SessionRevoker sessionRevoker, Clock clock) {
         this.users = users;
         this.encoder = encoder;
         this.sessionRevoker = sessionRevoker;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     List<UserResponse> list() {
         return users.findAll().stream()
                 .sorted(Comparator.comparing(User::getFullName, String.CASE_INSENSITIVE_ORDER))
-                .map(UserResponse::from)
+                .map(u -> UserResponse.from(u, clock.instant()))
                 .toList();
     }
 
@@ -41,7 +44,7 @@ class UserAdminService {
         Passwords.requireStrong(req.password());
         User user = withAccessRules(() -> User.create(username, req.fullName(), encoder.encode(req.password()),
                 req.language(), req.roles(), req.permissions()));
-        return UserResponse.from(users.save(user));
+        return UserResponse.from(users.save(user), clock.instant());
     }
 
     @Transactional
@@ -71,7 +74,7 @@ class UserAdminService {
         if (accessChanged) {
             sessionRevoker.revokeAll(user.getUsername()); // their next request must log in again
         }
-        return UserResponse.from(user);
+        return UserResponse.from(user, clock.instant());
     }
 
     @Transactional

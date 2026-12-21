@@ -31,6 +31,8 @@ import { LanguageService } from '../../core/i18n/language.service';
             </mat-form-field>
             @if (error(); as e) {
               <p class="error" role="alert">{{ e.key | transloco: e.params }}</p>
+            } @else if (auth.sessionEnded()) {
+              <p class="notice" role="status">{{ 'login.sessionEnded' | transloco }}</p>
             }
             <button mat-flat-button type="submit" [disabled]="busy()">{{ 'login.submit' | transloco }}</button>
           </form>
@@ -48,10 +50,11 @@ import { LanguageService } from '../../core/i18n/language.service';
     mat-card { width: min(380px, 100%); }
     form { display: flex; flex-direction: column; gap: 4px; padding-top: 16px; }
     .error { color: var(--mat-sys-error); margin: 0 0 12px; }
+    .notice { color: var(--mat-sys-on-surface-variant); margin: 0 0 12px; }
   `,
 })
 export class LoginPage {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly language = inject(LanguageService);
 

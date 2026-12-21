@@ -11,6 +11,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { DENTIST_ONLY_PERMISSIONS, PERMISSIONS, Permission, ROLES, Role } from '../../core/api/models';
 import { UiError, toUiError } from '../../core/api/ui-error';
+import { SettingsApi } from '../settings/settings.api';
 import { Lang } from '../../core/i18n/language.service';
 import { MIN_PASSWORD_LENGTH } from '../account/change-password.dialog';
 import { UserRow, UsersApi } from './users.api';
@@ -106,6 +107,7 @@ export class UserFormDialog {
   private readonly dialogRef = inject(MatDialogRef<UserFormDialog, UserRow>);
   private readonly data = inject<UserFormData>(MAT_DIALOG_DATA);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly settings = inject(SettingsApi);
 
   protected readonly roles = ROLES;
   protected readonly permissions = PERMISSIONS;
@@ -119,7 +121,7 @@ export class UserFormDialog {
     username: [this.data.user?.username ?? '', this.editing ? [] : [Validators.required]],
     fullName: [this.data.user?.fullName ?? '', Validators.required],
     password: ['', this.editing ? [] : [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
-    language: this.fb.control<Lang>(this.data.user?.language ?? 'ar'),
+    language: this.fb.control<Lang>(this.data.user?.language ?? this.settings.current()?.defaultLanguage ?? 'ar'),
     roles: this.flags(ROLES, this.data.user?.roles ?? [], [atLeastOne]),
     permissions: this.flags(PERMISSIONS, this.data.user?.permissions ?? []),
   });

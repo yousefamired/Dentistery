@@ -180,6 +180,18 @@ class UserAdminIntegrationTest {
         mvc.perform(get("/api/me").cookie(session)).andExpect(status().isOk());
     }
 
+    /** Review finding: a lock that already ran out must not show as "Locked until ..." forever. */
+    @Test
+    void onlyCurrentLocksAreShown() throws Exception {
+        support.createUser("dr.old", "old-pass-12", Set.of(Role.DENTIST), Set.of());
+        support.createUser("dr.now", "now-pass-12", Set.of(Role.DENTIST), Set.of());
+        jdbc.update("update app_user set locked_until = now() - interval '1 hour' where username = 'dr.old'");
+        jdbc.update("update app_user set locked_until = now() + interval '10 minutes' where username = 'dr.now'");
+        mvc.perform(get("/api/users").cookie(adminSession))
+                .andExpect(jsonPath("$[?(@.username == 'dr.old')].lockedUntil", Matchers.contains(Matchers.nullValue())))
+                .andExpect(jsonPath("$[?(@.username == 'dr.now')].lockedUntil", Matchers.contains(Matchers.notNullValue())));
+    }
+
     @Test
     void passwordResetUnlocksAndEndsSessions() throws Exception {
         var dentist = support.createUser("dr.omar", "omar-pass-1", Set.of(Role.DENTIST), Set.of(Permission.FINANCE_VIEW));

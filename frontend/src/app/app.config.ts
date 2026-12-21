@@ -8,13 +8,14 @@ import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
 import { connectionInterceptor } from './core/net/connection.interceptor';
+import { sessionInterceptor } from './core/auth/session.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([connectionInterceptor]),
+      withInterceptors([connectionInterceptor, sessionInterceptor]),
       // Matches Spring Security's single-page-app CSRF setup (decision 0004).
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),

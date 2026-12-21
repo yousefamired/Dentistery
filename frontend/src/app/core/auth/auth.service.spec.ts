@@ -70,8 +70,22 @@ describe('AuthService', () => {
     await loggedInAs();
     const done = firstValueFrom(auth.logout());
     http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     await done;
     expect(auth.me()).toBeNull();
+  });
+
+  // Review finding: logout deletes the XSRF-TOKEN cookie, so the next login was refused.
+  // Asking /api/me again makes the server send a fresh one.
+  it('logout asks the server again so the next login gets a CSRF cookie', async () => {
+    await loggedInAs();
+    const done = firstValueFrom(auth.logout());
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    const refresh = http.expectOne('/api/me');
+    expect(refresh.request.method).toBe('GET');
+    refresh.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await done;
+    expect(auth.sessionEnded()).toBe(false);
   });
 
   it('language switch calls PUT /api/me/language and flips dir', async () => {

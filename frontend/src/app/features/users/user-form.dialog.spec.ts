@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { testTransloco } from '../../../testing/test-transloco';
 import { userRow } from '../../../testing/user-rows';
+import { SettingsApi } from '../settings/settings.api';
 import { UserFormDialog, UserFormData } from './user-form.dialog';
 
 describe('UserFormDialog', () => {
@@ -12,7 +13,7 @@ describe('UserFormDialog', () => {
   let el: HTMLElement;
   const close = vi.fn();
 
-  async function open(data: UserFormData) {
+  async function open(data: UserFormData, clinicLanguage?: 'ar' | 'en') {
     close.mockReset();
     await TestBed.configureTestingModule({
       imports: [UserFormDialog, testTransloco()],
@@ -22,8 +23,15 @@ describe('UserFormDialog', () => {
         { provide: MAT_DIALOG_DATA, useValue: data },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(UserFormDialog);
     http = TestBed.inject(HttpTestingController);
+    if (clinicLanguage) {
+      TestBed.inject(SettingsApi).get().subscribe();
+      http.expectOne('/api/settings').flush({
+        clinicName: 'My Clinic', currency: 'EGP', defaultLanguage: clinicLanguage,
+        overtimeMultiplier: 1, pendingTooLongHours: 2, lateCancellationHours: 2,
+      });
+    }
+    fixture = TestBed.createComponent(UserFormDialog);
     el = fixture.nativeElement;
     await fixture.whenStable();
   }
@@ -86,6 +94,17 @@ describe('UserFormDialog', () => {
     req.flush(saved);
     await fixture.whenStable();
     expect(close).toHaveBeenCalledWith(saved);
+  });
+
+  // Review finding: the clinic's "default language" setting had no effect anywhere.
+  it('a new user starts in the clinic default language', async () => {
+    await open({}, 'en');
+    await type('username', 'mona');
+    await type('fullName', 'Mona Saad');
+    await type('password', 'mona-pass-1');
+    await tick('role-RECEPTIONIST');
+    await submit();
+    expect(http.expectOne('/api/users').request.body.language).toBe('en');
   });
 
   it('no role ticked sends nothing', async () => {

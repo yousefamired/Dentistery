@@ -33,7 +33,7 @@ class AuthService {
     /** Failed-login counters must be saved even though we answer with an error, hence noRollbackFor. */
     @Transactional(noRollbackFor = ApiException.class)
     MeResponse login(LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
-        var found = users.findByUsername(User.normalizeUsername(req.username())).filter(User::isActive);
+        var found = users.findForLogin(User.normalizeUsername(req.username())).filter(User::isActive);
         if (found.isEmpty()) {
             encoder.matches(req.password(), dummyHash);
             throw invalidCredentials();

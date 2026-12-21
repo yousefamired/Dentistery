@@ -42,6 +42,11 @@ class AdminBootstrap implements ApplicationRunner {
                     + "to create the first admin.", Passwords.MIN_LENGTH);
             return;
         }
+        if (password.startsWith("change-me")) {
+            log.warn("ADMIN_PASSWORD is still the example value from .env.example. "
+                    + "Set your own password to create the first admin.");
+            return;
+        }
         users.save(User.create(username, "Administrator", encoder.encode(password), Language.AR,
                 Set.of(Role.ADMIN), Set.of()));
         log.info("Created first admin account '{}'", User.normalizeUsername(username));

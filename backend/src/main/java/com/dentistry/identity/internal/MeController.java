@@ -1,5 +1,6 @@
 package com.dentistry.identity.internal;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,7 +34,8 @@ class MeController {
 
     @PutMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void changePassword(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody ChangePasswordRequest req) {
-        accounts.changePassword(me.id(), req.currentPassword(), req.newPassword());
+    void changePassword(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody ChangePasswordRequest req,
+                        HttpSession session) {
+        accounts.changePassword(me.id(), req.currentPassword(), req.newPassword(), session.getId());
     }
 }

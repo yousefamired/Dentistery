@@ -13,10 +13,12 @@ class AccountService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final SessionRevoker sessions;
 
-    AccountService(UserRepository users, PasswordEncoder encoder) {
+    AccountService(UserRepository users, PasswordEncoder encoder, SessionRevoker sessions) {
         this.users = users;
         this.encoder = encoder;
+        this.sessions = sessions;
     }
 
     @Transactional(readOnly = true)
@@ -29,14 +31,16 @@ class AccountService {
         load(userId).changeLanguage(language);
     }
 
+    /** Someone changing their password may suspect it was seen, so their other devices are logged out. */
     @Transactional
-    void changePassword(long userId, String currentPassword, String newPassword) {
+    void changePassword(long userId, String currentPassword, String newPassword, String currentSessionId) {
         User user = load(userId);
         if (!encoder.matches(currentPassword, user.getPasswordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "wrong_password", "Current password is wrong");
         }
         Passwords.requireStrong(newPassword);
         user.changePassword(encoder.encode(newPassword));
+        sessions.revokeAllExcept(user.getUsername(), currentSessionId);
     }
 
     private User load(long userId) {

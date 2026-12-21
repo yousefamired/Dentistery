@@ -29,7 +29,8 @@
     "title": "Sign in",
     "username": "Username",
     "password": "Password",
-    "submit": "Sign in"
+    "submit": "Sign in",
+    "sessionEnded": "Your session ended. Please sign in again."
   },
   "home": {
     "welcome": "Welcome, {{name}}"
