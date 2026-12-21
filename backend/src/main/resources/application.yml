@@ -13,8 +13,19 @@ spring:
     jdbc:
       initialize-schema: never
 
+server:
+  servlet:
+    session:
+      timeout: 12h
+
 management:
   endpoints:
     web:
       exposure:
         include: health
+
+dentistry:
+  bootstrap:
+    # Only used when the user table is empty (first start of a new install).
+    admin-username: ${ADMIN_USERNAME:}
+    admin-password: ${ADMIN_PASSWORD:}

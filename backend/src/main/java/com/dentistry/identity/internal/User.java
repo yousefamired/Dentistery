@@ -119,6 +119,14 @@ class User {
         lockedUntil = null;
     }
 
+    void changeLanguage(Language language) {
+        this.language = language;
+    }
+
+    void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     Long getId() { return id; }
     String getUsername() { return username; }
     String getFullName() { return fullName; }
