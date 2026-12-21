@@ -21,15 +21,22 @@ accept/reject, visits get receipts, supplies are tracked, and authorized people 
 
 ## 2. Users, roles and permissions
 
-Four roles. On top of roles, **grantable permissions** decide who sees money and salaries
-(a *role* is what you are; a *permission* is what you may do). The admin grants permissions per user.
+Four roles. **One account can hold several roles** (e.g. the owner doctor is Dentist + Admin; a
+receptionist may also be an Assistant) — their abilities add up. On top of roles, **grantable
+permissions** decide who sees money and salaries (a *role* is what you are; a *permission* is what
+you may do). The admin grants permissions per user.
+
+**Admin edits vs. history:** the admin can edit any record, but edits to money, salary, stock and
+treatment records are never silent: each keeps a change history (who, when, before → after).
+Receipts are still cancelled, not deleted. *(Builder's call reconciling "admin edits anything" with
+"financial history can't change silently".)*
 
 | Role | Can do by default |
 |---|---|
 | **Admin** | Super user. Everything, including editing any record. Adds, edits, removes users; grants permissions. |
 | **Dentist** | Publishes own availability; accepts/rejects bookings in own schedule; toggles own auto-accept; books patients into own schedule; views/edits patients and records treatments; sees own "My activity" page; manages tools & supplies. |
 | **Receptionist** | Adds/edits patients; books patients into any dentist's free time; receives booking notifications and reschedules; creates receipts and takes visit payments; sees only what they collected themselves (shift/day cash summary). |
-| **Assistant** | Manages tools & supplies. |
+| **Assistant** | Manages tools & supplies; can add/remove treatment lines on a visit. |
 
 Grantable permissions (initial set):
 - `FINANCE_VIEW` — revenue reports, all receipts totals, expenses tab, money on "My activity".
@@ -38,7 +45,10 @@ Grantable permissions (initial set):
 - `STAFF_SCHEDULE_MANAGE` — edit receptionist/assistant shifts.
 
 The owner described these as for "authorized dentists and the admin". Admin implicitly has all.
-Receptionists must **never** see revenue reports or salaries.
+Receptionists must **never** see revenue reports or salaries. *(Builder's call: the system enforces
+this — `FINANCE_VIEW` and `PAYROLL_MANAGE` can only be granted to accounts holding the Dentist role.)*
+
+**Patient file visibility (owner's decision):** all roles can see the whole patient file.
 
 ## 3. Features
 
@@ -59,8 +69,14 @@ Same model for everyone, "like a phone alarm":
 
 - A booking is a patient + dentist + start time + duration, inside the dentist's availability, not
   overlapping that dentist's other active bookings (pending ones count — they hold the slot).
-- Each visit type has a **default duration** (e.g. checkup 30 min, root canal 60 min); the person
-  booking can change it.
+  *(Builder's call: a patient also can't have two overlapping bookings.)*
+- **No room/chair tracking:** each dentist works in one room at a time, so the dentist's own schedule
+  is the only limit (owner's answer).
+- **One service catalog** drives everything: each service has a default price and a default duration;
+  bookings, recorded treatments, receipts and "My activity" counts all use it. *(Builder's call.)*
+- The person booking can change the duration.
+- **Walk-ins** are supported: a visit can be started for a patient without a prior booking (recorded
+  as a booking starting now, already arrived). *(Builder's call.)*
 - States: `PENDING` → `CONFIRMED` / `REJECTED`; `CONFIRMED` → `ARRIVED` → `COMPLETED`, or
   `NO_SHOW`, `CANCELLED`; any active booking → `NEEDS_RESCHEDULING` (see 3.1).
 - Booked by a receptionist → `PENDING` unless the dentist has **auto-accept ON**, then `CONFIRMED`.
@@ -80,14 +96,21 @@ Same model for everyone, "like a phone alarm":
 
 ### 3.4 Billing (visit money)
 
-- **Price list**: each service has a default price.
-- **Receipt**: lines picked from the price list; the default price fills in automatically and the
-  person creating the receipt may change it. Changed prices keep original price, new price, and who
+- **Price list**: each service has a default price (the service catalog, §3.2).
+- **Visit → receipt (owner's decision):** the dentist records the treatments done in the visit; the
+  receptionist and assistant can also add or remove treatment lines. The receipt **fills itself**
+  from that visit's treatments. Every receipt belongs to a visit (booked or walk-in).
+- **Receipt**: the default price fills in automatically and the person creating the receipt may
+  change it. Changed prices keep original price, new price, and who
   changed it (visible to `FINANCE_VIEW`).
 - **Discount** per receipt, optional: percentage or fixed amount.
 - **Tax** per receipt, optional, **rate typed on each receipt** (not a setting — owner's decision).
 - Order: subtotal → minus discount → plus tax on the discounted amount → total.
 - **Receipts are never deleted.** A wrong receipt is cancelled with a reason and a new one issued.
+  *(Builder's call: the issuer can cancel on the same day; admin or `FINANCE_VIEW` anytime.)*
+- **Country: Egypt.** A normal digital receipt shown in the app; currency default EGP (a setting).
+  Printing comes later. No government e-receipt (ETA) integration in v1 — the clinic's accountant
+  should confirm that is acceptable.
 - **Receipt (what is owed) and Payment (money received) are separate records.** In v1 every
   receipt is paid in full at once; this separation lets installments be added later without rework.
 - Receptionist sees a summary of what they personally collected (to close the cash drawer); not
@@ -155,7 +178,8 @@ default visit durations, price list, overtime multiplier, pending-too-long thres
 **Goals:** fast booking into dentists' free time; dentists in control of their own schedule; correct
 money math; tracked supplies; works on computers and phones; bilingual; resellable via settings.
 
-**Non-goals (v1):** patient login / online booking; SMS/WhatsApp reminders; installments (on hold
+**Non-goals (v1):** patient login / online booking; printed receipts; government e-receipt
+integration; importing old patient records (the clinic has none); SMS/WhatsApp reminders; installments (on hold
 until the owner settles it with the doctor); offline mode; many clinics in one system; dentist pay;
 staff check-in/out; native app-store apps; insurance; X-ray/image storage.
 
@@ -220,7 +244,14 @@ clinic PC (no fee, phones only on clinic Wi-Fi), managed platform. See §7.
 
 Each stage ends in a working, usable app.
 
-## 9. Left to the builder
+## 9. How we work, and what's left to the builder
+
+**Working style (owner's decision): a mix.** The builder writes the first module(s) with full
+explanations; the owner writes more of the code as the project goes on, with guidance and review.
+Before building each module, its data model and API are shown to the owner and agreed. Decisions are
+recorded in `docs/decisions/`.
+
+Left to the builder (shown to the owner at each module's checkpoint):
 
 - Exact data model and table design; API shape.
 - Payment method field (cash/card) on payments.
@@ -228,14 +259,13 @@ Each stage ends in a working, usable app.
 - Rounding: 2 decimals, half-up, applied at the end of each calculation.
 - Visual tooth chart vs. tooth-number field (FDI numbering) for v1.
 - Real-time delivery of in-app notifications (polling vs. push from server).
-- Whether receptionists may enter medical alerts at registration (proposed: yes; only dentists write
-  treatment notes).
 
 ## 10. Decisions still to make together (owner wants to decide each, with explanation)
 
 - Login/session style (server sessions vs. tokens) and admin two-step login.
 - Notification delivery to phones.
 - HTTPS approach for the on-premises trial.
+- Where the trial's daily backups go (USB drive, network share, cloud) and whether they're encrypted.
 - Final hosting after the trial.
 - Installments (after the owner talks with the doctor).
 - Testing approach and CI/CD.
