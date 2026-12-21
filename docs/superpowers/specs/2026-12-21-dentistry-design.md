@@ -1,7 +1,7 @@
 # Dentistry Clinic System — Design
 
 Date: 2026-12-21
-Status: draft, awaiting owner approval
+Status: approved by owner 2026-12-21
 
 ## 1. Intent and why
 
