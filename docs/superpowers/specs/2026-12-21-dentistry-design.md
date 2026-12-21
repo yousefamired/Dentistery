@@ -86,6 +86,17 @@ Same model for everyone, "like a phone alarm":
   appointment (default 2 hours), it is flagged to receptionists.
 - Patients have **no role** in the system (no patient login, no online booking).
 
+**Real time vs. planned time** (owner agreed):
+- **Cancelled** (any time, even right before the start) → that time is free again immediately and
+  bookable. The booking stays in history. If cancelled less than a configurable time before the start
+  (default 2 hours) it is marked a **late cancellation**.
+- **Finished early** → marking it completed records the **actual finish time**; the rest of the planned
+  time is freed automatically. History keeps planned and actual times.
+- **Running late** → if a visit is still in treatment after its planned end, receptionists get a
+  warning ("Dr. Ahmed is running late — next: Omar at 11:00") so they can tell waiting patients.
+- To know actual start and finish, a visit goes `ARRIVED` (waiting) → `IN_TREATMENT` → `COMPLETED`.
+  *(Builder's call: adds the `IN_TREATMENT` state.)*
+
 ### 3.3 Patient file
 
 - Basic info (name, phone, etc.) and **medical alerts** (allergies, conditions, blood thinners…)
@@ -160,7 +171,7 @@ final salary    = salary + extra hours × hour price × overtime multiplier
 
 In-app notifications in v1 for: booking pending (to dentist), accepted/rejected (to receptionists),
 schedule change created `NEEDS_RESCHEDULING` (to receptionists), pending-too-long (to
-receptionists), low stock / broken tool (to dentists and assistants). **How they are delivered
+receptionists), dentist running late (to receptionists), low stock / broken tool (to dentists and assistants). **How they are delivered
 (sound, phone push, etc.) is decided later.**
 
 ### 3.10 Language
@@ -171,7 +182,8 @@ text lives in translation files from day one.** Clinic data (names, notes) is st
 ### 3.11 Resale settings
 
 One clinic per installation. Clinic-specific values are settings: clinic name, logo, currency,
-default visit durations, price list, overtime multiplier, pending-too-long threshold.
+default visit durations, price list, overtime multiplier, pending-too-long threshold, late-cancellation
+threshold.
 
 ## 4. Goals, non-goals, anti-goals
 
