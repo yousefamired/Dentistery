@@ -1,0 +1,4 @@
+@if (!connection.online()) {
+  <div class="offline-banner" role="status">{{ 'common.offline' | transloco }}</div>
+}
+<router-outlet />

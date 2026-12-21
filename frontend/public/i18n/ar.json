@@ -1,0 +1,108 @@
+{
+  "common": {
+    "appName": "العيادة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "saved": "تم الحفظ",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "offline": "لا يوجد اتصال. لا يمكن حفظ التغييرات حتى يعود الاتصال.",
+    "loading": "جارٍ التحميل…",
+    "language": "اللغة",
+    "arabic": "العربية",
+    "english": "English",
+    "active": "نشط",
+    "inactive": "موقوف"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "users": "المستخدمون",
+    "settings": "الإعدادات",
+    "changePassword": "تغيير كلمة المرور",
+    "logout": "تسجيل الخروج",
+    "menu": "القائمة",
+    "switchLanguage": "تغيير اللغة"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "submit": "دخول"
+  },
+  "home": {
+    "welcome": "مرحبًا، {{name}}"
+  },
+  "account": {
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "passwordChanged": "تم تغيير كلمة المرور"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "add": "إضافة مستخدم",
+    "username": "اسم المستخدم",
+    "fullName": "الاسم الكامل",
+    "password": "كلمة المرور",
+    "language": "اللغة",
+    "roles": "الأدوار",
+    "permissions": "صلاحيات إضافية",
+    "status": "الحالة",
+    "actions": "إجراءات",
+    "lockedUntil": "مقفل حتى {{time}}",
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "newPassword": "كلمة المرور الجديدة",
+    "deactivate": "إيقاف",
+    "reactivate": "إعادة تفعيل",
+    "confirmDeactivate": "إيقاف {{name}}؟ سيتم تسجيل خروجه ولن يستطيع الدخول حتى تتم إعادة تفعيله.",
+    "dentistOnlyHint": "للأطباء فقط",
+    "created": "تم إنشاء المستخدم",
+    "updated": "تم تحديث المستخدم",
+    "passwordReset": "تمت إعادة تعيين كلمة المرور"
+  },
+  "settings": {
+    "title": "إعدادات العيادة",
+    "clinicName": "اسم العيادة",
+    "currency": "العملة (3 أحرف، مثل EGP)",
+    "defaultLanguage": "اللغة الافتراضية",
+    "overtimeMultiplier": "معامل الوقت الإضافي (1.00 – 5.00)",
+    "pendingTooLongHours": "تنبيه إذا انتظر الحجز الموافقة أكثر من (ساعات)",
+    "lateCancellationHours": "يُعد الإلغاء متأخرًا إذا كان قبل الموعد بأقل من (ساعات)"
+  },
+  "roles": {
+    "ADMIN": "مدير النظام",
+    "DENTIST": "طبيب أسنان",
+    "RECEPTIONIST": "موظف استقبال",
+    "ASSISTANT": "مساعد"
+  },
+  "permissions": {
+    "FINANCE_VIEW": "عرض الأموال والتقارير",
+    "PAYROLL_MANAGE": "إدارة رواتب الموظفين",
+    "PRICE_LIST_MANAGE": "إدارة قائمة الأسعار",
+    "STAFF_SCHEDULE_MANAGE": "إدارة جداول الموظفين"
+  },
+  "validation": {
+    "required": "مطلوب",
+    "minLength": "{{n}} أحرف على الأقل",
+    "currency": "ثلاثة أحرف إنجليزية كبيرة",
+    "range": "بين {{min}} و{{max}}"
+  },
+  "errors": {
+    "invalid_credentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "account_locked": "محاولات فاشلة كثيرة. حاول مرة أخرى بعد {{time}}.",
+    "not_authenticated": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
+    "wrong_password": "كلمة المرور الحالية غير صحيحة.",
+    "weak_password": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    "username_taken": "اسم المستخدم مستخدم بالفعل.",
+    "invalid_access": "صلاحيات الأموال والرواتب للأطباء فقط، ويجب اختيار دور واحد على الأقل.",
+    "last_admin": "يجب أن يبقى مدير نظام نشط واحد على الأقل.",
+    "user_not_found": "المستخدم غير موجود.",
+    "validation_failed": "بعض القيم غير صحيحة.",
+    "not_found": "غير موجود.",
+    "method_not_allowed": "هذا الإجراء غير مسموح.",
+    "forbidden": "ليست لديك صلاحية لهذا.",
+    "error": "حدث خطأ. حاول مرة أخرى."
+  }
+}

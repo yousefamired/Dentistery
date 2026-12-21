@@ -1,0 +1,108 @@
+{
+  "common": {
+    "appName": "Clinic",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "edit": "Edit",
+    "create": "Create",
+    "close": "Close",
+    "confirm": "Confirm",
+    "offline": "No connection. Changes can't be saved until the connection is back.",
+    "loading": "Loading…",
+    "language": "Language",
+    "arabic": "العربية",
+    "english": "English",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "nav": {
+    "home": "Home",
+    "users": "Users",
+    "settings": "Settings",
+    "changePassword": "Change password",
+    "logout": "Log out",
+    "menu": "Menu",
+    "switchLanguage": "Switch language"
+  },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}"
+  },
+  "account": {
+    "changePasswordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed"
+  },
+  "users": {
+    "title": "Users",
+    "add": "Add user",
+    "username": "Username",
+    "fullName": "Full name",
+    "password": "Password",
+    "language": "Language",
+    "roles": "Roles",
+    "permissions": "Extra permissions",
+    "status": "Status",
+    "actions": "Actions",
+    "lockedUntil": "Locked until {{time}}",
+    "resetPassword": "Reset password",
+    "newPassword": "New password",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "confirmDeactivate": "Deactivate {{name}}? They will be logged out and can't sign in until reactivated.",
+    "dentistOnlyHint": "Only for dentists",
+    "created": "User created",
+    "updated": "User updated",
+    "passwordReset": "Password reset"
+  },
+  "settings": {
+    "title": "Clinic settings",
+    "clinicName": "Clinic name",
+    "currency": "Currency (3 letters, e.g. EGP)",
+    "defaultLanguage": "Default language",
+    "overtimeMultiplier": "Overtime multiplier (1.00 – 5.00)",
+    "pendingTooLongHours": "Warn when a booking waits for approval longer than (hours)",
+    "lateCancellationHours": "A cancellation is late if less than (hours) before"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "DENTIST": "Dentist",
+    "RECEPTIONIST": "Receptionist",
+    "ASSISTANT": "Assistant"
+  },
+  "permissions": {
+    "FINANCE_VIEW": "See money and reports",
+    "PAYROLL_MANAGE": "Manage staff salaries",
+    "PRICE_LIST_MANAGE": "Manage price list",
+    "STAFF_SCHEDULE_MANAGE": "Manage staff schedules"
+  },
+  "validation": {
+    "required": "Required",
+    "minLength": "At least {{n}} characters",
+    "currency": "Three capital letters",
+    "range": "Between {{min}} and {{max}}"
+  },
+  "errors": {
+    "invalid_credentials": "Wrong username or password.",
+    "account_locked": "Too many failed attempts. Try again after {{time}}.",
+    "not_authenticated": "Your session ended. Please sign in again.",
+    "wrong_password": "The current password is wrong.",
+    "weak_password": "Password must be at least 8 characters.",
+    "username_taken": "This username is already used.",
+    "invalid_access": "Money and salary permissions can only be given to a dentist, and at least one role is needed.",
+    "last_admin": "The clinic must keep at least one active admin.",
+    "user_not_found": "User not found.",
+    "validation_failed": "Some values are not valid.",
+    "not_found": "Not found.",
+    "method_not_allowed": "This action isn't allowed.",
+    "forbidden": "You don't have permission for this.",
+    "error": "Something went wrong. Please try again."
+  }
+}
