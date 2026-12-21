@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guards';
+import { authGuard, roleGuard } from './core/auth/auth.guards';
 import { HomePage } from './features/home/home.page';
 import { ShellComponent } from './layout/shell.component';
 
@@ -9,7 +9,14 @@ export const routes: Routes = [
     path: '',
     component: ShellComponent,
     canActivate: [authGuard],
-    children: [{ path: '', component: HomePage }],
+    children: [
+      { path: '', component: HomePage },
+      {
+        path: 'users',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/users/users-list.page').then((m) => m.UsersListPage),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];
