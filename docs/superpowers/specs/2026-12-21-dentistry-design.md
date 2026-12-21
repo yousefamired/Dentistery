@@ -95,7 +95,8 @@ Same model for everyone, "like a phone alarm":
 - **Running late** → if a visit is still in treatment after its planned end, receptionists get a
   warning ("Dr. Ahmed is running late — next: Omar at 11:00") so they can tell waiting patients.
 - To know actual start and finish, a visit goes `ARRIVED` (waiting) → `IN_TREATMENT` → `COMPLETED`.
-  *(Builder's call: adds the `IN_TREATMENT` state.)*
+  *(Builder's call: adds the `IN_TREATMENT` state.)* The dentist, receptionist or **assistant** can
+  move a visit through these steps (owner's decision).
 
 ### 3.3 Patient file
 
