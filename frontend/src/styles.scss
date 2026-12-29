@@ -1,39 +1,116 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// The look of the whole app ("Clear water"): colours, font and corners are decided here, once.
+// Angular Material turns them into CSS variables called --mat-sys-..., and every screen reads those.
+// To change the look for another clinic, change this file, not the screens.
 @use '@angular/material' as mat;
+
+$ink: #0b2f3b; // text
+$deep-water: #0e5a70; // menu, buttons, the current visit
+$shallow-water: #e3f3f8; // soft background of selected or grouped things
+$line: #cfe3ea; // thin lines between things
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
+        primary: mat.$cyan-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      // Almarai has no "medium" weight (500), so medium text uses its bold (700).
+      typography: (
+        plain-family: 'Almarai, sans-serif',
+        brand-family: 'Almarai, sans-serif',
+        bold-weight: 700,
+        medium-weight: 700,
+        regular-weight: 400,
+      ),
       density: 0,
     )
   );
+
+  // Material works out its own shades from a palette. These replace them with our exact colours.
+  @include mat.theme-overrides(
+    (
+      primary: $deep-water,
+      on-primary: #fff,
+      secondary-container: $shallow-water,
+      on-secondary-container: $ink,
+      surface: #fff,
+      on-surface: $ink,
+      on-surface-variant: #45626c,
+      surface-variant: $shallow-water,
+      surface-container: #fff,
+      surface-container-high: #fff,
+      surface-container-highest: $shallow-water,
+      outline: #64808b,
+      outline-variant: $line,
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 12px,
+      text-container-shape: 12px,
+    )
+  );
+  @include mat.table-overrides((row-item-outline-color: $line));
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 
-  // Reset the user agent margin.
+  // Remove the browser's own margin around the page.
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+// ---------- Building blocks that every page shares ----------
+h1 { font: var(--mat-sys-headline-small); margin: 0; }
+h2 { font: var(--mat-sys-title-large); margin: 0; }
+h3 { font: var(--mat-sys-title-medium); margin: 0; }
+.error { color: var(--mat-sys-error); }
+.soft { color: var(--mat-sys-on-surface-variant); }
+
+// Title on one side, buttons on the other. They wrap on a phone.
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+// A box with a thin line around it.
+.panel { border: 1px solid var(--mat-sys-outline-variant); border-radius: 12px; padding: 16px; background: var(--mat-sys-surface); }
+.empty { padding: 32px 16px; text-align: center; color: var(--mat-sys-on-surface-variant); }
+
+// Small coloured words, such as a status.
+.tag {
+  display: inline-block; padding: 2px 10px; border-radius: 12px; white-space: nowrap; font: var(--mat-sys-label-large);
+  background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container);
+}
+.tag.strong { background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
+.tag.warn { background: #fdf0dc; color: #8a4b00; }
+.tag.bad { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+.tag.quiet { background: none; padding-inline: 0; color: var(--mat-sys-on-surface-variant); }
+
+// Tables. A wide table scrolls inside its own box, so the page never does.
+.table-box { overflow-x: auto; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: start; font: var(--mat-sys-label-large); color: var(--mat-sys-on-surface-variant); padding: 8px 12px; white-space: nowrap; }
+table.list td { padding: 10px 12px; border-top: 1px solid var(--mat-sys-outline-variant); }
+table.list .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.list tfoot td { font-weight: 700; }
+table.list tr.off td { color: var(--mat-sys-on-surface-variant); }
+
+// Phone numbers read left to right, also inside Arabic.
+.phone-number { direction: ltr; unicode-bidi: isolate; }
+a { color: var(--mat-sys-primary); }
+
+/* A text button and an icon button in one table row stand on one line. */
+table.list td button { vertical-align: middle; }
+
+/* Columns a phone can do without. The row still opens or edits the whole record. */
+@media (max-width: 599px) { .wide-only { display: none; } }
+
+/* The round touch area of the last button would otherwise add a scrollbar under the tab. */
+.mat-mdc-tab-body-content { overflow-x: clip !important; overflow-y: visible !important; }

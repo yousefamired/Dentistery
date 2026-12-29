@@ -9,11 +9,14 @@ function flatKeys(tree: Tree, prefix = ''): string[] {
   );
 }
 
-/** Every `code` the backend can send in a problem response. */
+/** Every `code` the backend sends, or will send, in a problem response. */
 const API_ERROR_CODES = [
   'invalid_credentials', 'account_locked', 'not_authenticated', 'wrong_password', 'weak_password',
   'username_taken', 'invalid_access', 'last_admin', 'user_not_found',
-  'validation_failed', 'not_found', 'method_not_allowed', 'error',
+  'validation_failed', 'not_found', 'method_not_allowed', 'error', 'forbidden',
+  'slot_unavailable', 'patient_busy', 'outside_hours', 'time_passed', 'illegal_move', 'dentist_busy', 'too_early', 'invalid_hours',
+  'invalid_tooth', 'visit_not_started', 'receipt_exists', 'nothing_to_bill', 'receipt_locked', 'receipt_changed',
+  'invalid_discount', 'not_enough_stock', 'no_salary_terms', 'visit_paid',
 ];
 
 describe('translations', () => {
@@ -26,6 +29,14 @@ describe('translations', () => {
     for (const code of API_ERROR_CODES) {
       expect(keys).toContain(`errors.${code}`);
     }
+  });
+
+  it('both languages fill in the same values', () => {
+    const values = (tree: Tree) => Object.fromEntries(flatKeys(tree).map((key) => {
+      const text = key.split('.').reduce<Tree | string>((node, part) => (node as Tree)[part], tree) as string;
+      return [key, (text.match(/{{\s*\w+\s*}}/g) ?? []).sort()];
+    }));
+    expect(values(ar as Tree)).toEqual(values(en as Tree));
   });
 
   it('no translation is empty', () => {

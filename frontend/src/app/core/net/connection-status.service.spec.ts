@@ -40,4 +40,12 @@ describe('ConnectionStatusService', () => {
     httpTesting.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(service.online()).toBe(true);
   });
+
+  it('stays offline while a request is only sent, and goes online when the answer arrives', () => {
+    service.setOnline(false);
+    http.get('/api/me').subscribe();
+    expect(service.online()).toBe(false);
+    httpTesting.expectOne('/api/me').flush({});
+    expect(service.online()).toBe(true);
+  });
 });

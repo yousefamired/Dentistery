@@ -34,4 +34,8 @@ export interface ClinicSettings {
   overtimeMultiplier: number;
   pendingTooLongHours: number;
   lateCancellationHours: number;
+  /** Such as "Africa/Cairo". Missing until the server has this setting. */
+  timeZone?: string;
+  /** Missing until the server can store a logo. */
+  hasLogo?: boolean;
 }

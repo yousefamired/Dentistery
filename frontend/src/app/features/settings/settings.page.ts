@@ -10,8 +10,10 @@ import { map, startWith } from 'rxjs';
 import { ClinicSettings } from '../../core/api/models';
 import { UiError, toUiError } from '../../core/api/ui-error';
 import { Lang } from '../../core/i18n/language.service';
+import { Feedback } from '../../core/util/feedback';
 import { SettingsApi } from './settings.api';
 
+const MAX_LOGO_BYTES = 1_000_000;
 /** Same limits as the backend's UpdateSettingsRequest; the backend checks them again. */
 const HOURS = [Validators.required, Validators.min(0), Validators.max(72)];
 
@@ -55,6 +57,17 @@ const HOURS = [Validators.required, Validators.min(0), Validators.max(72)];
         <input matInput type="number" min="0" max="72" formControlName="lateCancellationHours" />
       </mat-form-field>
 
+      @if (loaded()?.timeZone !== undefined) {
+        <mat-form-field>
+          <mat-label>{{ 'settings.timeZone' | transloco }}</mat-label>
+          <mat-select formControlName="timeZone">
+            @for (z of zones; track z) {
+              <mat-option [value]="z">{{ z }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
       @if (error(); as e) {
         <p class="error" role="alert">{{ e.key | transloco: e.params }}</p>
       }
@@ -65,9 +78,23 @@ const HOURS = [Validators.required, Validators.min(0), Validators.max(72)];
         <button mat-flat-button type="submit" [disabled]="invalid() || busy()">{{ 'common.save' | transloco }}</button>
       </div>
     </form>
+
+    @if (loaded()?.hasLogo !== undefined) {
+      <section>
+        <h2>{{ 'settings.logo' | transloco }}</h2>
+        @if (logo(); as src) {
+          <img [src]="src" [alt]="'settings.logo' | transloco" />
+        }
+        <p class="soft">{{ 'settings.logoHint' | transloco }}</p>
+        <input #file type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="changeLogo(file)" />
+        <button mat-stroked-button type="button" [disabled]="feedback.busy()" (click)="file.click()">{{ 'settings.chooseLogo' | transloco }}</button>
+      </section>
+    }
   `,
   styles: `
-    h1 { font: var(--mat-sys-headline-small); }
+    h1 { margin-bottom: 16px; }
+    section { margin-top: 24px; max-width: 560px; padding-top: 16px; border-top: 1px solid var(--mat-sys-outline-variant); }
+    img { display: block; max-width: 200px; max-height: 100px; margin-block: 12px; }
     form { max-width: 560px; display: flex; flex-direction: column; }
     .actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
     .error { color: var(--mat-sys-error); }
@@ -84,18 +111,27 @@ export class SettingsPage {
     overtimeMultiplier: [1, [Validators.required, Validators.min(1), Validators.max(5)]],
     pendingTooLongHours: [2, HOURS],
     lateCancellationHours: [2, HOURS],
+    timeZone: '',
   });
   protected readonly invalid = toSignal(
     this.form.statusChanges.pipe(startWith(this.form.status), map((s) => s !== 'VALID')),
     { initialValue: true },
   );
+  /** What the server sent. The time zone and logo appear only if the server knows them. */
+  protected readonly loaded = signal<ClinicSettings | null>(null);
+  protected readonly zones = Intl.supportedValuesOf('timeZone');
+  protected readonly feedback = inject(Feedback);
+  protected readonly logo = this.api.logo;
   protected readonly saved = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<UiError | null>(null);
 
   constructor() {
     this.api.get().subscribe({
-      next: (settings) => this.form.setValue(settings),
+      next: (settings) => {
+        this.loaded.set(settings);
+        this.form.patchValue(settings);
+      },
       error: (err: unknown) => this.error.set(toUiError(err)),
     });
     this.form.valueChanges.subscribe(() => this.saved.set(false));
@@ -105,9 +141,9 @@ export class SettingsPage {
     if (this.form.invalid) return;
     this.busy.set(true);
     this.error.set(null);
-    this.api.update(this.form.getRawValue() as ClinicSettings).subscribe({
+    this.api.update(this.values()).subscribe({
       next: (settings) => {
-        this.form.setValue(settings, { emitEvent: false });
+        this.form.patchValue(settings, { emitEvent: false });
         this.busy.set(false);
         this.saved.set(true);
       },
@@ -116,5 +152,21 @@ export class SettingsPage {
         this.error.set(toUiError(err));
       },
     });
+  }
+
+  protected changeLogo(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = ''; // so the same file can be chosen again
+    if (!file) return;
+    if (file.size > MAX_LOGO_BYTES) {
+      this.feedback.say('settings.logoTooBig');
+      return;
+    }
+    this.feedback.run(this.api.changeLogo(file), 'common.saved');
+  }
+
+  private values(): ClinicSettings {
+    const { timeZone, ...rest } = this.form.getRawValue();
+    return this.loaded()?.timeZone === undefined ? rest : { ...rest, timeZone };
   }
 }

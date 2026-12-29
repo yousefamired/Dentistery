@@ -8,7 +8,8 @@ tools and supplies, payroll and expenses. Arabic and English, works on computers
 - Why things are the way they are: [docs/decisions/](docs/decisions/)
 
 **Built so far (stage 1):** login, users with several roles and grantable permissions, clinic settings,
-Arabic/English with right-to-left layout, installable on phones (PWA), Docker package.
+Arabic/English with right-to-left layout, installable on phones (PWA), Docker package. The frontend has all
+pages; most of them wait for their backend module.
 
 ## Run it (the way the clinic will)
 
@@ -61,6 +62,9 @@ cd frontend
 npm install
 npm start
 ```
+
+To see every page without a backend, with a made-up clinic: `npm run demo`. More in
+[frontend/README.md](frontend/README.md).
 
 **Tests**
 

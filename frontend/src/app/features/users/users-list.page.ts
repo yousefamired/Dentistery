@@ -1,7 +1,5 @@
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,9 +7,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { map } from 'rxjs';
 import { UiError, toUiError } from '../../core/api/ui-error';
 import { ConfirmDialog, ConfirmData } from '../../shared/confirm.dialog';
+import { onPhone } from '../../shared/on-phone';
 import { ResetPasswordDialog } from './reset-password.dialog';
 import { UserFormDialog, UserFormData } from './user-form.dialog';
 import { UserRow, UsersApi } from './users.api';
@@ -116,10 +114,7 @@ export class UsersListPage {
   protected readonly columns = ['name', 'roles', 'status', 'actions'];
   protected readonly users = signal<UserRow[]>([]);
   protected readonly error = signal<UiError | null>(null);
-  protected readonly isPhone = toSignal(
-    inject(BreakpointObserver).observe(Breakpoints.Handset).pipe(map((r) => r.matches)),
-    { initialValue: false },
-  );
+  protected readonly isPhone = onPhone();
 
   constructor() {
     this.api.list().subscribe({

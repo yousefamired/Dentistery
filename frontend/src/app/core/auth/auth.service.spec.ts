@@ -75,6 +75,14 @@ describe('AuthService', () => {
     expect(auth.me()).toBeNull();
   });
 
+  it('a logout that failed keeps the user, so the screen can say so', async () => {
+    await loggedInAs();
+    const done = firstValueFrom(auth.logout());
+    http.expectOne('/api/auth/logout').flush(null, { status: 500, statusText: 'Error' });
+    await expect(done).rejects.toMatchObject({ status: 500 });
+    expect(auth.me()).not.toBeNull();
+  });
+
   // Review finding: logout deletes the XSRF-TOKEN cookie, so the next login was refused.
   // Asking /api/me again makes the server send a fresh one.
   it('logout asks the server again so the next login gets a CSRF cookie', async () => {

@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { Me, Permission, Role } from '../api/models';
 import { Lang, LanguageService } from '../i18n/language.service';
+import { Access, can } from './access';
 
 /**
  * Who is logged in, as far as the screen is concerned. This only decides what to SHOW:
@@ -41,7 +42,9 @@ export class AuthService {
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/auth/logout', null).pipe(
-      tap({ next: () => this.current.set(null), error: () => this.current.set(null) }),
+      // Already logged out on the server is as good. After any other failure the session still lives, so the user stays.
+      catchError((err: unknown) => (err instanceof HttpErrorResponse && err.status === 401 ? of(undefined) : throwError(() => err))),
+      tap(() => this.current.set(null)),
       // Logging out also deletes the CSRF cookie. Asking once more makes the server send a fresh one,
       // otherwise the next person's first login on this computer would be refused.
       switchMap(() => this.loadMe()),
@@ -67,6 +70,11 @@ export class AuthService {
 
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http.put<void>('/api/me/password', { currentPassword, newPassword });
+  }
+
+  /** May this person do that? The rules are in access.ts. */
+  can(access: Access): boolean {
+    return can(this.current(), access);
   }
 
   hasRole(role: Role): boolean {

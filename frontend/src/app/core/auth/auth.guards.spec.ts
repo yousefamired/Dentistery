@@ -5,7 +5,8 @@ import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, provideRouter } f
 import { Observable, firstValueFrom, isObservable, of } from 'rxjs';
 import { testTransloco } from '../../../testing/test-transloco';
 import { me } from '../../../testing/fixtures';
-import { authGuard, roleGuard } from './auth.guards';
+import { ACCESS } from './access';
+import { accessGuard, authGuard } from './auth.guards';
 
 function run(guard: typeof authGuard): Promise<boolean | UrlTree> {
   const result = TestBed.runInInjectionContext(() =>
@@ -37,14 +38,14 @@ describe('auth guards', () => {
     expect(await result).toBe(true);
   });
 
-  it('roleGuard sends receptionist away from /users', async () => {
-    const result = run(roleGuard('ADMIN'));
+  it('accessGuard sends receptionist away from /users', async () => {
+    const result = run(accessGuard(ACCESS.admin));
     http.expectOne('/api/me').flush(me({ roles: ['RECEPTIONIST'] }));
     expect(String(await result)).toBe('/');
   });
 
-  it('roleGuard lets an admin through', async () => {
-    const result = run(roleGuard('ADMIN'));
+  it('accessGuard lets an admin through', async () => {
+    const result = run(accessGuard(ACCESS.admin));
     http.expectOne('/api/me').flush(me({ roles: ['ADMIN', 'DENTIST'] }));
     expect(await result).toBe(true);
   });
