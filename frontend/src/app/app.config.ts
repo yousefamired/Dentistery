@@ -11,6 +11,7 @@ import { LanguageService } from './core/i18n/language.service';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
 import { connectionInterceptor } from './core/net/connection.interceptor';
 import { sessionInterceptor } from './core/auth/session.interceptor';
+import { tokenInterceptor } from './core/auth/token.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,7 +19,7 @@ export const appConfig: ApplicationConfig = {
     // Gives a page the values from its address as inputs: /patients/101 fills `id`.
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(
-      withInterceptors([connectionInterceptor, sessionInterceptor, ...demoInterceptors]),
+      withInterceptors([connectionInterceptor, sessionInterceptor, tokenInterceptor, ...demoInterceptors]),
       // Matches Spring Security's single-page-app CSRF setup (decision 0004).
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),

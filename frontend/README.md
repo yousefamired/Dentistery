@@ -13,8 +13,8 @@ Angular app for the clinic: Arabic (right to left) and English, computers and ph
 
 Both servers open on <http://localhost:4200>. In the demo, changes stay until you close the browser tab.
 
-**Today only login, users and settings exist in the real backend.** With `npm start` the other pages say
-"not found" until their module is built. `npm run demo` shows how each page should behave when it is.
+There are two real backends. `../backend-complete` has everything. `../backend` is the one that is still being
+built: pages whose module is missing there say "not found". `npm run demo` shows how each page should behave.
 
 ## Where things are
 
@@ -35,6 +35,7 @@ loads its data) and `features/services/services.page.ts` (a small, complete page
 1. Open the `*.api.ts` file of the page: it has the address and the exact fields the page expects.
 2. Open `src/demo/server.ts` and find the same address: it shows the rules and the error codes.
 3. Build the endpoint, run `npm start`, and compare the page with `npm run demo`.
+4. Stuck? The same endpoint is finished in `../backend-complete`. Its README says which class it is in.
 
 | Page | Requests |
 |---|---|

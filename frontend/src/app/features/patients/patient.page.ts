@@ -77,7 +77,7 @@ import { Patient, PatientsApi, PlanStatus, TreatmentPlan } from './patients.api'
                 <ul>
                   @for (t of v.treatments; track t.id) {
                     <li>{{ format.name(t.service) }}@if (t.tooth) {, {{ 'visits.toothN' | transloco: { n: t.tooth } }}}
-                      @if (t.notes) { <span class="soft">{{ t.notes }}</span> }</li>
+                      @if (t.notes) {&ngsp;<span class="soft">{{ t.notes }}</span> }</li>
                   }
                 </ul>
               }
