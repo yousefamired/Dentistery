@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend map</title>
+<meta name="claude:search" content="An interactive architecture map of the dentistry clinic's Spring Boot backend: every controller, service, helper, repository, entity and table, with arrows for who calls whom. Choose an endpoint to light up its route and read each step, or choose a component to see what it needs and who uses it. Drawn like a metro map in blue, amber, green and red.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0e12,#f2f4f7);--soft:light-dark(#565c66,#a9b1bd);--rule:light-dark(#d9dce1,#2c323b);--wire:light-dark(#9aa1ab,#5b6470);--blue:light-dark(#0a5cff,#2f6fef);--amber:#ffb400;--green:light-dark(#007a45,#0a8450);--red:light-dark(#e6261f,#ff5a52);--panel:light-dark(#f4f4f2,#171b21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,section{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{padding-block:28px 8px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:28px;line-height:1.1;margin:0 0 14px}
+h3{font-weight:700;font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+code{font:500 .92em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;padding-block:14px 18px}
+.pick button{min-height:44px;padding:4px 14px;border:1.5px solid var(--rule);border-radius:22px;background:transparent;font-weight:600;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#0e1116)}
+.work{display:grid;grid-template-columns:minmax(0,760px) minmax(0,1fr);gap:32px;align-items:start}
+.scroll{overflow-x:auto}
+figure{margin:0}
+#map{display:block;width:100%;min-width:660px;height:auto}
+#map text{font-family:Figtree,system-ui,sans-serif;fill:currentColor}
+.n{cursor:pointer}
+.n .box{stroke-width:2}
+.n:focus{outline:none}.n:focus-visible .box,.n.sel .box{stroke:var(--red);stroke-width:4}
+.w{fill:none;stroke:var(--wire);stroke-width:1.6}
+.on .w{opacity:.35}.on .n{opacity:.32}.on .n.hit{opacity:1}
+.w.hit{stroke:var(--red);stroke-width:4;opacity:1!important}
+figcaption{color:var(--soft);font-size:14px;padding-top:10px}
+aside{background:var(--panel);border-radius:14px;padding:22px}
+aside h2{font-size:22px;overflow-wrap:anywhere}
+aside ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+aside ol li{counter-increment:s;position:relative;padding:0 0 14px 38px}
+aside ol li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--red);color:light-dark(#fff,#0e1116);font-weight:700;font-size:13px;display:grid;place-items:center;z-index:1}
+aside ol li:not(:last-child)::after{content:"";position:absolute;left:10px;top:12px;bottom:-10px;width:4px;background:var(--red)}
+aside b{font-weight:700}
+.err{list-style:none;padding:0;margin:0}
+.err li{display:grid;grid-template-columns:48px minmax(0,1fr);padding:7px 0;border-top:1px solid var(--rule);font-size:15px}
+.err strong{font-variant-numeric:tabular-nums}
+section{padding-block:52px 0}
+section:last-of-type{padding-bottom:64px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}
+.cols p{font-size:15.5px}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mods>div{padding:20px;background:var(--panel)}
+.mods p{font-size:15px;margin:0 0 10px}.mods p:last-child{margin:0}
+dl{margin:0}
+dl>div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 24px;padding:12px 0;border-top:1px solid var(--rule)}
+dt{font-weight:700}dd{margin:0}
+@media(max-width:1020px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.cols,.mods,dl>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Backend map</h1>
+<p>The clinic backend has 4 controllers, 4 services and 2 repositories today. Choose a request to follow its route, or choose any box to see what it needs and who uses it.</p>
+</header>
+<main>
+<div class="pick" id="pick" role="group" aria-label="Choose a request"></div>
+<div class="work">
+<figure>
+<div class="scroll"><svg id="map" viewBox="0 0 760 792" role="group" aria-label="Map of the backend, from the browser at the top to the database at the bottom"></svg></div>
+<figcaption>An arrow means "calls". Requests travel down through the layers and the answer returns the same way. Blue is a controller, amber a service, green a repository, outlined a helper or entity. The square boxes at the bottom are database tables.</figcaption>
+</figure>
+<aside id="info" aria-live="polite"></aside>
+</div>
+</main>
+<section>
+<h2>The design in three rules</h2>
+<div class="cols">
+<div><h3>Each layer has one job</h3><p>A controller only translates HTTP into a Java call. A service runs the use case inside a transaction. A repository talks to the database. Controllers never touch a repository.</p></div>
+<div><h3>Spring builds the objects</h3><p>No class creates its own dependencies. Each one lists what it needs in its constructor, and Spring passes it in at startup. The arrows from the controllers down to the repositories are those constructor lists.</p></div>
+<div><h3>The rules live in the entity</h3><p><code>User</code> has no setters for roles or the failure counter. Methods like <code>assignAccess</code> and <code>recordFailedLogin</code> check the rules, so no service can skip them.</p></div>
+</div>
+</section>
+<section>
+<h2>Modules and what they may see</h2>
+<div class="mods">
+<div><h3>identity</h3><p>Users, login, roles and permissions.</p><p>Others may use <code>CurrentUserProvider</code>, <code>CurrentUser</code>, <code>Role</code>, <code>Permission</code>, <code>Language</code>.</p><p>Uses shared.</p></div>
+<div><h3>settings</h3><p>Clinic name, currency and time limits.</p><p>Others may use <code>ClinicSettingsProvider</code>, <code>ClinicSettingsView</code>.</p><p>Uses identity, only for <code>Language</code>.</p></div>
+<div><h3>shared</h3><p>The error format every module uses.</p><p>Open: everything public in it can be used by others.</p><p>Uses no other module.</p></div>
+</div>
+<p style="margin-top:18px">Everything in a package named <code>internal</code> is closed to other modules, and <code>ModularityTests</code> fails the build if one reaches in. The two provider interfaces have no callers yet. They are the doors for the modules still to come: scheduling, patients, billing, supplies, payroll and expenses.</p>
+</section>
+<section>
+<h2>The classes not on the map</h2>
+<dl>
+<div><dt>Request bodies</dt><dd><code>LoginRequest</code>, <code>LanguageRequest</code>, <code>ChangePasswordRequest</code>, <code>CreateUserRequest</code>, <code>UpdateUserRequest</code>, <code>ResetPasswordRequest</code>, <code>UpdateSettingsRequest</code>. Their annotations, such as <code>@NotBlank</code>, are checked before the controller method runs.</dd></div>
+<div><dt>Response bodies</dt><dd><code>MeResponse</code>, <code>UserResponse</code>, <code>ClinicSettingsView</code>. An entity is never sent to the browser, so the password hash can't leak.</dd></div>
+<div><dt>Small helpers</dt><dd><code>Passwords</code> holds the 8-character rule. <code>Authorities</code> turns roles and permissions into Spring's strings at login. <code>LanguageConverter</code> stores a language as <code>ar</code> or <code>en</code>. <code>InvalidAccessException</code> is thrown when roles and permissions don't fit together.</dd></div>
+<div><dt>Who is logged in</dt><dd><code>AuthenticatedUser</code> is the id and username kept in the session. <code>SecurityContextCurrentUserProvider</code> implements the interface other modules will call.</dd></div>
+<div><dt>Setup</dt><dd><code>DentistryApplication</code> starts everything. <code>ClockConfig</code> provides the clock. <code>SecurityConfig</code> provides the filter chain, the password encoder and the session cookie settings.</dd></div>
+</dl>
+</section>
+<script>
+{
+const X='identity.internal';
+// id:[x,y,w,h,kind,title,second line,what it does,where]
+const N={
+browser:[202,8,350,42,'plain','Angular app','through Caddy, /api only','Sends every request. Caddy is the only door from outside: it passes /api to the backend.',''],
+chain:[16,82,728,64,'chain','Spring Security filter chain','session  →  CSRF token  →  logout  →  is the user logged in?','Runs before any controller. SecurityConfig sets it up: everything needs a login except the login call and the health check.',X+'.SecurityConfig'],
+authC:[16,206,164,46,'c','AuthController','/api/auth/login','Takes the login request and passes it on. Logout has no controller: the filter chain does it.',X],
+meC:[202,206,164,46,'c','MeController','/api/me','What a logged-in person does to their own account.',X],
+uaC:[388,206,164,46,'c','UserAdminController','/api/users','Account management. Only an admin gets in.',X],
+setC:[580,206,164,46,'c','SettingsController','/api/settings','Everyone logged in can read the settings. Only an admin can change them.','settings.internal'],
+authS:[16,302,164,46,'s','AuthService','login','Checks the user, the lock and the password, then opens the session.',X],
+accS:[202,302,164,46,'s','AccountService','own account','Reads the profile, changes the language and the password.',X],
+uaS:[388,302,164,46,'s','UserAdminService','manage users','Lists, creates and edits users, resets passwords, and keeps at least one active admin.',X],
+setS:[580,302,164,46,'s','SettingsService','clinic settings','Reads and updates the one settings row. It also implements ClinicSettingsProvider for other modules.','settings.internal'],
+ctx:[16,412,118,44,'h','SecurityContext','Repository','Spring class. Stores who logged in inside the session.','bean in SecurityConfig'],
+enc:[152,412,118,44,'h','PasswordEncoder','BCrypt','Spring class. Hashes passwords and compares a typed one with the hash.','bean in SecurityConfig'],
+clock:[288,412,118,44,'h','Clock','time now','Java class. Tests can swap it to control the time.','bean in ClockConfig'],
+rev:[424,412,118,44,'h','SessionRevoker','log out devices','Deletes a user’s sessions, so they must log in again.',X],
+boot:[16,502,104,44,'h','AdminBootstrap','at startup','Creates the first admin when the user table is empty. Not called by any request.',X,12],
+uRepo:[132,502,298,46,'r','UserRepository','finds and saves users','Spring writes the SQL from the method names. findForLogin also locks the row.',X],
+sRepo:[446,502,112,46,'r','Spring Session','sessions','Library class. Reads, saves and deletes sessions in the database.','Spring Session JDBC'],
+cRepo:[580,502,164,46,'r','ClinicSettings','Repository','Reads the one settings row.','settings.internal'],
+jwt:[16,594,104,44,'new','JwtSecret','not used yet','Your JWT part 1. Checks the secret, but no other class uses it until part 2.',X],
+user:[132,594,298,44,'h','User','entity: access and lockout rules','One user with its rules: at least one role, finance rights only for dentists, 5 wrong passwords lock for 15 minutes.',X],
+cs:[580,594,164,44,'h','ClinicSettings','entity','The settings row as a Java object.','settings.internal'],
+tU:[132,684,298,44,'t','app_user, user_role, user_permission','','Users, their roles and their extra permissions. Created by migration V1.','V1__identity.sql'],
+tS:[446,684,112,44,'t','spring_session','+ attributes','One row per login. Created by migration V2.','V2__spring_session.sql'],
+tC:[580,684,164,44,'t','clinic_settings','one row','Created by migration V3.','V3__settings.sql'],
+err:[16,746,728,38,'plain','ApiException  →  ApiExceptionHandler  →  error JSON with a code','','Any service can throw ApiException. The handler turns it into JSON with a code, and Angular translates the code.','shared.web']
+};
+const E={
+bc:['browser','chain','M377 50V82'],
+c1:['chain','authC','M98 146V206'],c2:['chain','meC','M284 146V206'],c3:['chain','uaC','M470 146V206'],c4:['chain','setC','M662 146V206'],
+fs:['chain','sRepo','M567 146V525H558'],
+a1:['authC','authS','M98 252V302'],a2:['meC','accS','M284 252V302'],a3:['uaC','uaS','M470 252V302'],a4:['setC','setS','M662 252V302'],
+s1:['authS','uRepo','M143 348V502'],s2:['authS','enc','M159 348V412'],s3:['authS','clock','M173 348V364H330V412'],s4:['authS','ctx','M75 348V412'],
+t1:['accS','uRepo','M279 348V502'],t2:['accS','enc','M232 348V412'],t3:['accS','rev','M350 348V379H440V412'],
+u1:['uaS','uRepo','M415 348V502'],u2:['uaS','enc','M392 348V394H254V412'],u3:['uaS','clock','M402 348V412'],u4:['uaS','rev','M490 348V412'],
+v1:['setS','cRepo','M662 348V502'],
+h1:['ctx','sRepo','M75 456V478H466V502'],h2:['rev','sRepo','M500 456V502'],
+b1:['boot','uRepo','M120 525H132'],b2:['boot','enc','M106 502V490H190V456'],
+r1:['uRepo','user','M279 548V594'],r2:['user','tU','M279 638V684'],
+r3:['sRepo','tS','M502 548V684'],r4:['cRepo','cs','M662 548V594'],r5:['cs','tC','M662 638V684']
+};
+const U='r1 r2',S='fs r3',A=[401,'Not logged in'],C=[403,'CSRF token missing or wrong'],D=[403,'Logged in, but not an admin'],V=[400,'validation_failed: a field is missing or wrong'],NF=[404,'user_not_found'],WK=[400,'weak_password: under 8 characters'],IA=[400,'invalid_access: for example finance rights for a receptionist'];
+const pass=['chain','reads the session and checks the CSRF token, then that the user is logged in.'],read=['chain','reads the session and checks that the user is logged in.'];
+const F=[
+['Log in','POST /api/auth/login','bc c1 a1 s1 s2 s3 s4 h1 r3 '+U,[['chain','checks the CSRF token and lets this one through without a login.'],['authC','receives the username and password.'],['uRepo','loads the user with findForLogin and locks the row, so parallel attempts are counted one by one.'],['authS','asks the Clock for the time. If the account is locked it stops here, before the password.'],['enc','compares the typed password with the hash.'],['user','counts a wrong password, or resets the counter after a right one.'],['ctx','stores the user in a new session, saved in spring_session.'],['authC','answers with MeResponse and the SESSION cookie.']],[[401,'invalid_credentials: same answer for a wrong password and an unknown or inactive user'],[423,'account_locked, with the time it ends'],V,C]],
+['Log out','POST /api/auth/logout','bc '+S,[['chain','checks the CSRF token, ends the session itself and answers 204. No controller or service runs.'],['sRepo','deletes the session row.']],[C]],
+['My profile','GET /api/me','bc c2 a2 t1 '+S+' '+U,[read,['meC','takes the user id from the session, never from the request.'],['accS','loads the user, read-only.'],['meC','answers with MeResponse: name, language, roles and permissions.']],[A]],
+['Change my language','PUT /api/me/language','bc c2 a2 t1 '+S+' '+U,[pass,['meC','receives ar or en.'],['accS','loads the user and changes the language. There is no save call: JPA notices the change and writes it when the transaction ends.'],['meC','answers 204, no content.']],[A,C,V]],
+['Change my password','PUT /api/me/password','bc c2 a2 t1 t2 t3 h2 '+S+' '+U,[pass,['meC','passes on both passwords and the current session id.'],['enc','checks the current password.'],['accS','checks the new one is strong enough and stores its hash.'],['rev','deletes the user’s other sessions and keeps this one.']],[[400,'wrong_password: the current one is wrong'],WK,A,C]],
+['List users','GET /api/users','bc c3 a3 u1 u3 '+S+' '+U,[read,['uaC','lets only an admin in.'],['uaS','loads all users and sorts them by name.'],['clock','tells whether each lock is still running.'],['uaC','answers with a list of UserResponse.']],[A,D]],
+['Create a user','POST /api/users','bc c3 a3 u1 u2 u3 '+S+' '+U,[pass,['uaC','lets only an admin in.'],['uRepo','checks that the username is free.'],['enc','hashes the password, after the length check.'],['user','checks the role and permission rules in User.create.'],['uRepo','saves the new user.'],['uaC','answers 201 with the UserResponse.']],[[409,'username_taken'],WK,IA,V,A,D,C]],
+['Edit a user','PUT /api/users/{id}','bc c3 a3 u1 u3 u4 h2 '+S+' '+U,[pass,['uaC','lets only an admin in.'],['uaS','loads the user and refuses to remove the last active admin.'],['user','checks the role and permission rules in assignAccess.'],['rev','deletes all of that user’s sessions if their roles, permissions or active flag changed.'],['uaC','answers with the updated UserResponse.']],[[409,'last_admin'],NF,IA,V,A,D,C]],
+['Reset a password','POST /api/users/{id}/password-reset','bc c3 a3 u1 u2 u4 h2 '+S+' '+U,[pass,['uaC','lets only an admin in.'],['enc','hashes the new password, after the length check.'],['user','stores the hash and removes any lock.'],['rev','deletes all of that user’s sessions.'],['uaC','answers 204, no content.']],[NF,WK,V,A,D,C]],
+['Read settings','GET /api/settings','bc c4 a4 v1 r4 r5 '+S,[read,['setC','lets any logged-in user in.'],['setS','loads the settings row.'],['setC','answers with ClinicSettingsView.']],[A]],
+['Change settings','PUT /api/settings','bc c4 a4 v1 r4 r5 '+S,[pass,['setC','checks the limits of every field and lets only an admin in.'],['setS','loads the row and updates it.'],['setC','answers with the new ClinicSettingsView.']],[V,A,D,C]],
+['App startup','No request','b1 b2 '+U,[['tU','Flyway creates or updates the tables first.'],['boot','asks whether any user exists. If one does, it stops.'],['enc','hashes ADMIN_PASSWORD.'],['uRepo','saves the first admin.']],[]]
+];
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const look={c:['var(--blue)','var(--blue)','#fff'],s:['var(--amber)','var(--amber)','#0c0e12'],r:['var(--green)','var(--green)','#fff'],h:['var(--bg)','var(--ink)','var(--ink)'],t:['var(--ink)','var(--ink)','var(--bg)'],plain:['var(--bg)','var(--ink)','var(--ink)'],chain:['var(--panel)','var(--ink)','var(--ink)'],new:['var(--bg)','var(--soft)','var(--ink)']};
+const mod=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="var(--rule)" stroke-width="2"/><text x="${x+12}" y="${y+20}" font-size="13" font-weight="700">${t}</text>`;
+$('map').innerHTML=`<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--wire)"/></marker><marker id="mr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--red)"/></marker></defs>`
++mod(4,168,558,482,'identity')+mod(572,168,184,482,'settings')
++Object.entries(E).map(([k,e])=>`<path class="w" id="e-${k}" d="${e[2]}" marker-end="url(#m)"/>`).join('')
++Object.entries(N).map(([k,[x,y,w,h,t,a,b,,,fs]])=>{const [f,s,c]=look[t],cx=x+w/2,cy=y+h/2;return `<g class="n" id="n-${k}" tabindex="0" role="button" aria-label="${esc(a+' '+b)}" style="color:${c}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="${t==='t'?3:10}" fill="${f}" stroke="${s}"${t==='new'?' stroke-dasharray="5 4"':''}/><text x="${cx}" y="${b?cy-3:cy+5}" text-anchor="middle" font-size="${fs||13}" font-weight="700">${esc(a)}</text>${b?`<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="12.5" font-weight="500">${esc(b)}</text>`:''}</g>`}).join('');
+const name=k=>({ctx:'SecurityContextRepository',cRepo:'ClinicSettingsRepository',sRepo:'Spring Session',chain:'Filter chain',tU:'User tables',err:'Error handling'}[k]||N[k][5]);
+$('pick').innerHTML='<button type="button" aria-pressed="true">All connections</button>'+F.map(f=>`<button type="button" aria-pressed="false">${f[0]}</button>`).join('');
+const btns=[...$('pick').children];
+const paint=(edges,nodes,sel)=>{
+ $('map').classList.toggle('on',!!edges);
+ for(const k in E){const p=$('e-'+k),h=!!edges&&edges.includes(k);p.classList.toggle('hit',h);p.setAttribute('marker-end',h?'url(#mr)':'url(#m)')}
+ for(const k in N){$('n-'+k).classList.toggle('hit',!!nodes&&nodes.has(k));$('n-'+k).classList.toggle('sel',k===sel)}
+};
+const press=i=>btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+const all=()=>{press(0);paint(null);$('info').innerHTML=`<h2>How to read it</h2><p>Almost every request takes the same trip: <b>filter chain, controller, service, repository, table</b>. The answer comes back up. Logging out is the exception: the filter chain does it alone.</p><p>The helpers in the middle row do one small job for several services. For example, three services share <b>UserRepository</b> and <b>PasswordEncoder</b>.</p><p>The settings module is the simplest column, so it is the best one to read first in the code: one controller, one service, one repository, one table.</p><p>If a service finds a problem it throws <b>ApiException</b>, and the handler at the bottom turns it into the error answer.</p>`};
+const flow=i=>{const f=F[i],ed=f[2].trim().split(/\s+/),ns=new Set(ed.flatMap(k=>E[k].slice(0,2)));f[3].forEach(s=>ns.add(s[0]));press(i+1);paint(ed,ns);
+ $('info').innerHTML=`<h2>${f[0]}</h2><p><code>${esc(f[1])}</code></p><ol>${f[3].map(([k,t])=>`<li><b>${name(k)}</b> ${t}</li>`).join('')}</ol>${f[4].length?`<h3>When it fails</h3><ul class="err">${f[4].map(([c,t])=>`<li><strong>${c}</strong><span>${t}</span></li>`).join('')}</ul>`:''}`};
+const node=k=>{const out=[],inn=[];const ed=Object.keys(E).filter(e=>E[e][0]===k||E[e][1]===k);ed.forEach(e=>E[e][0]===k?out.push(name(E[e][1])):inn.push(name(E[e][0])));
+ press(-1);paint(ed,new Set([k,...ed.flatMap(e=>E[e].slice(0,2))]),k);
+ $('info').innerHTML=`<h2>${name(k)}</h2><p>${N[k][7]}</p>${out.length?`<h3>It calls</h3><p>${out.join(', ')}</p>`:''}${inn.length?`<h3>Called by</h3><p>${inn.join(', ')}</p>`:''}${N[k][8]?`<h3>Where</h3><p><code>${N[k][8]}</code></p>`:''}`};
+btns.forEach((b,i)=>b.addEventListener('click',()=>i?flow(i-1):all()));
+for(const k in N){const g=$('n-'+k);g.addEventListener('click',()=>node(k));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node(k)}})}
+all();
+const q=location.hash.match(/^#flow-(\d+)$/);if(q&&F[q[1]-1])flow(q[1]-1);
+}
+</script>
+</body>
+</html>

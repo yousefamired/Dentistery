@@ -6,6 +6,8 @@ tools and supplies, payroll and expenses. Arabic and English, works on computers
 - Design: [docs/superpowers/specs/2026-12-21-dentistry-design.md](docs/superpowers/specs/2026-12-21-dentistry-design.md)
 - Architecture diagrams: [docs/architecture/](docs/architecture/README.md)
 - Why things are the way they are: [docs/decisions/](docs/decisions/)
+- Plan and step-by-step road for the backend: [docs/guide/](docs/guide/) (open the files in a browser)
+- **A finished backend to learn from, or to deliver:** [backend-complete/](backend-complete/README.md)
 
 **Built so far (stage 1):** login, users with several roles and grantable permissions, clinic settings,
 Arabic/English with right-to-left layout, installable on phones (PWA), Docker package. The frontend has all
@@ -82,7 +84,9 @@ After `mvnw test`, UML component diagrams of the modules are written to
 backend/     Spring Boot app, one module per top-level package under com.dentistry
              (identity, settings, shared); a module's ".internal" package is private,
              checked by ModularityTests
+backend-complete/  the finished backend, with a database of its own; see its README
 frontend/    Angular app; translations in public/i18n/{ar,en}.json
-deploy/      docker-compose.yml, Caddyfile, .env.example, docker-compose.dev.yml
+deploy/      docker-compose.yml, Caddyfile, .env.example, docker-compose.dev.yml,
+             docker-compose.complete.yml (runs backend-complete)
 docs/        design, plans, architecture diagrams, decision records
 ```

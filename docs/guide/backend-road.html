@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend road</title>
+<meta name="claude:search" content="A step-by-step road for building a dental clinic's Spring Boot backend, from finishing the JWT login to the clinic trial. It shows the next step, each job with its steps, commands to copy and boxes to tick, and a metro line that fills up as stages are finished. A roadmap and checklist for two programmers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0e12,#f2f4f7);--soft:light-dark(#565c66,#a9b1bd);--rule:light-dark(#d9dce1,#2c323b);--red:light-dark(#d81f18,#ff5a52);--onred:light-dark(#fff,#0e1116);--panel:light-dark(#f4f4f2,#171b21);--done:light-dark(#007a45,#2fc183);--ondone:light-dark(#fff,#0e1116);--code:light-dark(#ececea,#0a0c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,section{padding-inline:max(16px,calc((100vw - 1080px)/2))}
+header{padding-block:28px 0}
+main{padding-block:8px 80px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:28px;line-height:1.1;margin:0 0 6px}
+h3{font-weight:700;font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:26px 0 30px;padding:0;list-style:none}
+.line a{display:block;text-decoration:none;text-align:center;position:relative;padding:0 6px;font-weight:600;font-size:14.5px;line-height:1.25}
+.line a::before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:8px;background:var(--rule)}
+.line li:first-child a::before{display:none}
+.line .past::before{background:var(--done)}
+.line i{position:relative;z-index:1;display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;border:6px solid var(--rule);background:var(--bg);font-style:normal;font-weight:800;font-size:15px}
+.line .now i{border-color:var(--red)}.line .full i{border-color:var(--done);background:var(--done);color:var(--ondone)}
+.line small{display:block;color:var(--soft);font-weight:500;font-size:13px}
+.next{background:var(--red);color:var(--onred);border-radius:16px;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center}
+.next p{margin:0}.next h2{margin:2px 0 6px}
+.next button{min-height:48px;padding:8px 22px;border:0;border-radius:24px;background:var(--onred);color:var(--red);font-weight:700}
+.save{color:var(--soft);font-size:14px;margin:12px 0 0}
+.loop{margin-top:56px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px 48px}
+.loop ol{margin:0;padding:0;list-style:none;counter-reset:n;columns:2;column-gap:36px}
+.loop li{counter-increment:n;break-inside:avoid;padding:0 0 12px 34px;position:relative}
+.loop li::before{content:counter(n);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.stage{margin-top:60px}
+.stage>p{margin-bottom:18px;color:var(--soft)}
+details{position:relative;margin-left:19px;padding:0 0 18px 34px;border-left:8px solid var(--rule)}
+details.past{border-color:var(--done)}
+details:last-child{padding-bottom:4px}
+details::before{content:"";position:absolute;left:-18px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--rule)}
+details.now::before{border-color:var(--red)}details.past::before{border-color:var(--done);background:var(--done)}
+summary{list-style:none;cursor:pointer;background:var(--panel);border-radius:12px;padding:13px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:18px;font-weight:700}
+summary span{color:var(--soft);font-size:14.5px}
+summary .n{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.in{padding:16px 2px 8px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);border-top:1px solid var(--rule);padding:12px 0}
+.step input{appearance:none;width:28px;height:28px;margin:0;border:2.5px solid var(--soft);border-radius:8px;cursor:pointer;display:grid;place-items:center;background:var(--bg)}
+.step label{display:block;cursor:pointer;font-weight:700;font-size:16.5px}
+.step input:checked{background:var(--done);border-color:var(--done)}
+.step input:checked::after{content:"";width:7px;height:13px;border:solid var(--ondone);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.step.ok label{color:var(--soft)}
+.step p{margin:2px 0 0;font-size:15.5px}
+.tag{font-weight:600;font-size:13px;color:var(--soft);display:block}
+.tag.decide{color:var(--red)}
+.code{position:relative;margin-top:10px}
+pre{margin:0;background:var(--code);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,Consolas,monospace;max-height:420px;tab-size:4}
+.bar{display:flex;justify-content:flex-end;margin-bottom:4px}
+.bar button{min-height:36px;padding:2px 14px;border:1.5px solid var(--rule);border-radius:18px;background:transparent;font-size:14px;font-weight:600}
+@media(max-width:720px){.next,.loop{grid-template-columns:minmax(0,1fr)}.loop ol{columns:1}
+.line{grid-template-columns:minmax(0,1fr);gap:0}.line a{text-align:start;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;padding:0 0 14px}.line i{grid-row:1/3;margin:0}.line small{grid-column:2}.line a::before{left:16px;top:-14px;width:8px;height:100%}
+details{margin-left:13px;padding-left:24px}.step{grid-template-columns:40px minmax(0,1fr)}summary{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Backend road</h1>
+<p id="sum"></p>
+<ol class="line" id="line"></ol>
+</header>
+<main>
+<div class="next" id="next" aria-live="polite"></div>
+<p class="save" id="save" role="status">Loading your ticks…</p>
+<div class="loop">
+<div><h2>The same loop, every job</h2><p>Each job below lists only what is special about it. The rhythm around it never changes.</p></div>
+<ol>
+<li><b>Read</b> the module on the plan: its classes, endpoints and rules.</li>
+<li><b>Test first.</b> Write one test and watch it fail for the right reason.</li>
+<li><b>Table.</b> Add a new migration. Never edit an old one.</li>
+<li><b>Entity,</b> with its rules inside.</li>
+<li><b>Repository,</b> then <b>service,</b> then <b>controller.</b></li>
+<li><b>Run</b> that test until it is green, then clean up.</li>
+<li><b>Commit</b> after every green test. Small commits are easy to undo.</li>
+<li><b>Review.</b> The other person reads it before it is merged.</li>
+</ol>
+</div>
+<div id="road"></div>
+</main>
+<script>
+// The road, as data. index.html draws it.
+// Ticks are saved under a step's title, so don't rename a step once people have ticked it.
+// job: {id, stage, who, title, goal, mod (module on the plan), branch (adds the usual first and last steps), steps}
+// step: [kind, title, detail, code]   kinds: learn, decide, test, write, check
+const PLAN_URL = 'backend-plan.html';
+const ROAD = {
+stages: [
+  ['Finish the login', 'Login works with tokens, and two people can work on the code safely.'],
+  ['Bookings', 'A receptionist can book a patient, and the dentist can say yes or no.'],
+  ['Patient history', 'Every visit shows what was done, and changes leave a trace.'],
+  ['Money', 'A visit becomes a paid receipt with a correct total.'],
+  ['Tools and supplies', 'The clinic knows what is running out and what is broken.'],
+  ['Shifts, salaries, expenses', 'The month can be closed inside the app.'],
+  ['Ready for the clinic', 'The app is safe to run with real patients.']
+],
+jobs: [
+{ id: 'j1', stage: 1, who: 'You', title: 'JWT step 1: login returns a token', mod: 'identity',
+  goal: 'Logging in also gives back a signed token that lives for 5 minutes. The old session keeps working, so nothing breaks.',
+  steps: [
+    ['write', 'Fix three small settings', 'The colon in application.yml means "use nothing if it is missing", so your own clear error message shows instead of Spring’s. The new example value starts with change-me, which JwtSecret refuses.', '# backend/src/main/resources/application.yml\nsecret: ${JWT_SECRET:}\n\n# deploy/.env.example\nJWT_SECRET=change-me-to-a-long-random-secret-value\n\n# deploy/docker-compose.yml\nJWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}'],
+    ['write', 'Create JwtConfig', 'New file in backend/src/main/java/com/dentistry/identity/internal. It builds the secret and the encoder once, at startup. The encoder is the tool that signs.', 'package com.dentistry.identity.internal;\n\nimport com.nimbusds.jose.jwk.source.ImmutableSecret;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.security.oauth2.jwt.JwtEncoder;\nimport org.springframework.security.oauth2.jwt.NimbusJwtEncoder;\n\n/** Creates the tools that sign tokens, from the JWT_SECRET setting. */\n@Configuration\nclass JwtConfig {\n\n    @Bean\n    JwtSecret jwtSecret(@Value("${dentistry.jwt.secret:}") String raw) {\n        return JwtSecret.of(raw);\n    }\n\n    @Bean\n    JwtEncoder jwtEncoder(JwtSecret secret) {\n        return new NimbusJwtEncoder(new ImmutableSecret<>(secret.key()));\n    }\n}'],
+    ['write', 'Create TokenService', 'New file in the same folder. It writes who the user is and what they may do into the token, then signs it.', 'package com.dentistry.identity.internal;\n\nimport java.time.Clock;\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.time.temporal.ChronoUnit;\nimport java.util.List;\nimport org.springframework.security.core.GrantedAuthority;\nimport org.springframework.security.oauth2.jose.jws.MacAlgorithm;\nimport org.springframework.security.oauth2.jwt.JwsHeader;\nimport org.springframework.security.oauth2.jwt.JwtClaimsSet;\nimport org.springframework.security.oauth2.jwt.JwtEncoder;\nimport org.springframework.security.oauth2.jwt.JwtEncoderParameters;\nimport org.springframework.stereotype.Service;\n\n/** Builds and signs access tokens (decisions 1 and 3 in docs/decisions/0007). */\n@Service\nclass TokenService {\n\n    static final Duration ACCESS_TOKEN_LIFETIME = Duration.ofMinutes(5);\n\n    private final JwtEncoder encoder;\n    private final Clock clock;\n\n    TokenService(JwtEncoder encoder, Clock clock) {\n        this.encoder = encoder;\n        this.clock = clock;\n    }\n\n    String issueAccessToken(User user) {\n        Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);\n\n        List<String> authorities = Authorities.of(user).stream()\n                .map(GrantedAuthority::getAuthority)\n                .toList();\n\n        JwtClaimsSet claims = JwtClaimsSet.builder()\n                .subject(String.valueOf(user.getId()))\n                .claim("username", user.getUsername())\n                .claim("authorities", authorities)\n                .issuedAt(now)\n                .expiresAt(now.plus(ACCESS_TOKEN_LIFETIME))\n                .build();\n\n        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();\n\n        return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();\n    }\n}'],
+    ['check', 'Check that the app still starts', 'Docker must be running. Expect 6 tests and BUILD SUCCESS.', 'cd D:\\SMART-PROJECTS\\dentistry\\backend\n.\\mvnw.cmd test "-Dtest=JwtSecretTest,DentistryApplicationTests"'],
+    ['write', 'Create LoginResponse', 'New file in the same folder. JsonUnwrapped puts the user’s fields next to the token, so the current Angular login keeps working.', 'package com.dentistry.identity.internal;\n\nimport com.fasterxml.jackson.annotation.JsonUnwrapped;\n\n/** What a successful login returns: the user\'s fields, plus the access token next to them. */\nrecord LoginResponse(String accessToken, long expiresIn, @JsonUnwrapped MeResponse user) {\n}'],
+    ['write', 'Use it in AuthService and AuthController', 'Four edits in AuthService, one in AuthController. Leave the session code alone; it goes away in JWT step 6.', '// AuthService: 1. a new field\nprivate final TokenService tokens;\n\n// 2. the constructor: a new last parameter, and its line inside\nAuthService(UserRepository users, PasswordEncoder encoder, SecurityContextRepository contextRepository, Clock clock,\n            TokenService tokens) {\n    // ...the lines you already have...\n    this.tokens = tokens;\n\n// 3. the return type of login\nLoginResponse login(LoginRequest req, HttpServletRequest request, HttpServletResponse response) {\n\n// 4. instead of: return MeResponse.from(user);\nString accessToken = tokens.issueAccessToken(user);\nreturn new LoginResponse(accessToken, TokenService.ACCESS_TOKEN_LIFETIME.toSeconds(), MeResponse.from(user));\n\n// AuthController: the return type\nLoginResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {'],
+    ['check', 'Run every backend test', 'Expect 73 tests and 0 failures. The three in AccessTokenIntegrationTest were red until now.', '.\\mvnw.cmd test'],
+    ['write', 'Make your own secret', 'The first command prints a random secret. Put it in deploy/.env as JWT_SECRET, and set it before you run the backend yourself. Add both commands to the README.', '$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)\n$env:JWT_SECRET = "paste-the-secret-here"'],
+    ['write', 'Commit', 'Look at the list from git status first. deploy/.env must not be in it.', 'cd D:\\SMART-PROJECTS\\dentistry\ngit status\ngit add -A\ngit commit -m "Login also returns a JWT access token"']
+  ]},
+{ id: 'w3', stage: 1, who: 'You', title: 'Team setup',
+  goal: 'The code is on GitHub, and every change is tested before it is merged. Do this before the other programmer starts.',
+  steps: [
+    ['learn', 'Learn: branch, pull request, CI', 'A branch is your private copy of the code. A pull request asks to add it to the main one, so someone can read it first. CI is a computer at GitHub that runs all the tests for you on every pull request.'],
+    ['decide', 'Agree on the eight decisions together', 'They are at the end of the plan. Write the ones you agree on in docs/decisions, one short file each. Then update docs/architecture/02-modules.md to match.'],
+    ['write', 'Bring the finished work into master', 'jwt-auth was started from stage-1-foundation, so merging it brings both.', 'git switch master\ngit merge jwt-auth'],
+    ['write', 'Put the code on GitHub', 'On github.com, create a new private repository called dentistry with nothing in it. Then run these with your own user name.', 'git remote add origin https://github.com/YOUR-NAME/dentistry.git\ngit push -u origin master'],
+    ['write', 'Add the automatic tests', 'New file .github/workflows/test.yml. The tests start their own PostgreSQL, and GitHub’s Linux machines already have Docker for it.', 'name: test\non:\n  pull_request:\n  push:\n    branches: [master]\njobs:\n  backend:\n    runs-on: ubuntu-latest\n    defaults: { run: { working-directory: backend } }\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-java@v5\n        with: { distribution: temurin, java-version: 25, cache: maven }\n      - run: bash mvnw -B test\n  frontend:\n    runs-on: ubuntu-latest\n    defaults: { run: { working-directory: frontend } }\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v5\n        with: { node-version: lts/* }\n      - run: npm ci\n      - run: npx ng test --watch=false'],
+    ['check', 'See it turn green', 'Commit and push the file, then open the Actions tab on GitHub. Fix it until both jobs are green.'],
+    ['write', 'Invite the other programmer', 'In the repository: Settings, then Collaborators. Block direct pushes to master if your GitHub plan allows it for private repositories. If not, make it a rule between you.'],
+    ['check', 'Watch them run it', 'They follow the README on their own computer until all tests pass. Whatever confuses them is missing from the README, so add it.']
+  ]},
+{ id: 'j2', stage: 1, who: 'You', title: 'JWT step 2: accept the token', mod: 'identity', branch: 'jwt-accept-token',
+  goal: 'A request with the header "Authorization: Bearer <token>" counts as logged in. Sessions still work too.',
+  steps: [
+    ['learn', 'Learn: resource server', 'It is Spring’s name for an app that checks tokens on each request. It reads the header, checks the signature and the expiry, and fills in who the user is. You write no filter yourself.'],
+    ['test', 'Write BearerTokenIntegrationTest', 'Five cases: a good token opens /api/me; an expired one gets 401; a changed one gets 401; a receptionist’s token gets 403 on /api/users; a POST with a token works without the CSRF header.'],
+    ['write', 'Add a JwtDecoder bean to JwtConfig', 'The encoder signs, the decoder checks. It uses the same secret and only accepts HS256.', '@Bean\nJwtDecoder jwtDecoder(JwtSecret secret) {\n    return NimbusJwtDecoder.withSecretKey(secret.key()).macAlgorithm(MacAlgorithm.HS256).build();\n}'],
+    ['write', 'Turn a token into your AuthenticatedUser', 'Write a class that implements Converter<Jwt, AbstractAuthenticationToken>. It reads sub, username and authorities. The controllers then keep working unchanged, because they still receive an AuthenticatedUser.'],
+    ['write', 'Switch it on in SecurityConfig', 'Add oauth2ResourceServer with jwt and your converter.'],
+    ['check', 'Try it by hand', 'Log in, copy the accessToken, and paste it at jwt.io to see what is inside. Anyone can read a token, so never put a secret in one.']
+  ]},
+{ id: 'j3', stage: 1, who: 'You', title: 'JWT step 3: refresh tokens', mod: 'identity', branch: 'jwt-refresh-tokens',
+  goal: 'After 5 minutes the app quietly gets a new access token, for up to 12 hours after login.',
+  steps: [
+    ['learn', 'Learn: rotation and reuse', 'Each refresh token works once and is swapped for a new one. If an old one comes back, someone has a copy, so every token of that login is deleted.'],
+    ['decide', 'Settle the two-tabs problem', 'Two tabs may refresh at the same moment, and the second looks like a thief. My recommendation is to accept a token that was replaced less than 10 seconds ago.'],
+    ['test', 'Write RefreshTokenIntegrationTest', 'Cases: login sets an HttpOnly cookie for /api/auth/; refresh gives new tokens; an old token deletes the whole login; nothing works after 12 hours; new rights show up after a refresh; an inactive user gets 401.'],
+    ['write', 'Add the migration', 'Table refresh_token: user_id, token_hash (unique), family_id, expires_at, replaced_at. All tokens of one login share a family_id.'],
+    ['write', 'Create RefreshToken, its repository and RefreshTokenService', 'Make 32 random bytes with SecureRandom. The browser gets those, and the database gets only their SHA-256 hash.'],
+    ['write', 'Add POST /api/auth/refresh', 'Allow it without a login in SecurityConfig, but keep its CSRF check, because the browser sends this cookie by itself.']
+  ]},
+{ id: 'j4', stage: 1, who: 'You', title: 'JWT step 4: log people out', mod: 'identity', branch: 'jwt-revoke',
+  goal: 'Logging out, deactivating a user or resetting a password ends their logins.',
+  steps: [
+    ['test', 'Write the tests', 'After logout, deactivate or password reset, the old refresh cookie gets 401. After changing your own password, your other devices are out and this one stays in.'],
+    ['write', 'Delete the refresh tokens in those places', 'Logout deletes the tokens of that login. UserAdminService and AccountService call RefreshTokenService next to SessionRevoker.'],
+    ['check', 'Say the limit out loud', 'An access token already handed out still works for up to 5 minutes. You chose that in decision 0007. Make sure you can explain why.']
+  ]},
+{ id: 'j5', stage: 1, who: 'You', title: 'JWT step 5: the Angular side', branch: 'jwt-angular',
+  goal: 'The browser app uses the tokens instead of the session.',
+  steps: [
+    ['learn', 'Learn: interceptor', 'It is a function every HTTP call passes through. It is the right place to add the header, and to try one refresh when the answer is 401.'],
+    ['write', 'Keep the access token in memory', 'Use a variable in AuthService, never localStorage. A reload loses it, and that is intended.'],
+    ['write', 'Refresh at startup and on 401', 'When the page opens, call refresh first. On a 401, refresh once and repeat the call. If five calls fail together, only one refresh may run.'],
+    ['check', 'Use it like a real person', 'Log in, wait 6 minutes, click around, reload, open a second tab, log out. The Network tab should show a refresh and no errors for the user.']
+  ]},
+{ id: 'j6', stage: 1, who: 'You', title: 'JWT step 6: remove the sessions', mod: 'identity', branch: 'jwt-remove-sessions',
+  goal: 'Only one way to log in remains, and the old code is gone.',
+  steps: [
+    ['write', 'Remove the session code', 'Delete SessionRevoker, the context saving in AuthService, the session cookie settings and both session-jdbc dependencies. Set the session policy to STATELESS.'],
+    ['write', 'Drop the old tables in a new migration', 'Never edit V2. Drop spring_session_attributes first, then spring_session.'],
+    ['write', 'Update the documents', 'Mark 0007 as accepted and 0004 as replaced. Fix the login diagram in docs/architecture/06-sequences.md.'],
+    ['check', 'Run the real package', 'Needs JWT_SECRET in deploy/.env. Then log in at https://localhost.', 'cd D:\\SMART-PROJECTS\\dentistry\\deploy\ndocker compose up -d --build']
+  ]},
+
+{ id: 'w21', stage: 2, who: 'Either', title: 'Clinic logo and time zone', mod: 'settings', branch: 'settings-logo-timezone',
+  goal: 'A small first job on code that already exists. Good practice for the way of working.',
+  steps: [
+    ['test', 'Extend SettingsIntegrationTest', 'Africa/Cairo is saved; "Cairo time" gets 400; a logo that is too big or not an image gets 400.'],
+    ['write', 'Add the columns, then follow them up', 'Migration, ClinicSettings, UpdateSettingsRequest, ClinicSettingsView. Check the zone with ZoneId.of.'],
+    ['write', 'Add the two logo endpoints', 'Accept PNG or JPEG up to 200 KB. Store the bytes and the type in the same row.'],
+    ['write', 'Tell the app what "today" means', 'Add a small method that gives the clinic’s local date and time from the Clock and this zone. Later modules must use it.']
+  ]},
+{ id: 'w4', stage: 2, who: 'Other programmer', title: 'Service list', mod: 'catalog', branch: 'catalog',
+  goal: 'The simplest whole module: one controller, one service, one repository, one table. Copy the shape of settings.',
+  steps: [
+    ['test', 'Write CatalogIntegrationTest', 'Anyone logged in can read. Adding without PRICE_LIST_MANAGE gets 403. A negative price gets 400. An inactive service stays in the list, marked inactive.'],
+    ['write', 'Create the package and the migration', 'com.dentistry.catalog for the public part, catalog.internal for the rest. Table catalog_item with numeric(10,2) for the price.'],
+    ['write', 'Build from the inside out', 'CatalogItem, CatalogItemRepository, CatalogService, CatalogController. Add @PreAuthorize("hasAuthority(\'PRICE_LIST_MANAGE\')") to the methods that change something.'],
+    ['write', 'Open the public door', 'ServiceCatalog and its small read-only record go in the top package. CatalogService implements it.'],
+    ['check', 'Try to break in', 'Use CatalogItem from another module and run ModularityTests. It must fail. Undo it.', '.\\mvnw.cmd test "-Dtest=ModularityTests"']
+  ]},
+{ id: 'w5', stage: 2, who: 'Other programmer', title: 'Patients and alerts', mod: 'patients', branch: 'patients',
+  goal: 'Patients can be added and found in a second.',
+  steps: [
+    ['test', 'Write PatientIntegrationTest', 'Find by part of a name and by part of a phone number. An assistant can read but gets 403 on adding. Alerts always come back with the patient.'],
+    ['decide', 'Phone numbers and Arabic names', 'People type 010…, +2010… or Arabic digits, and أحمد or احمد. My recommendation is to store what was typed, plus a cleaned copy to search in.'],
+    ['write', 'Add the migration', 'Tables patient and medical_alert, with an index for the search columns.'],
+    ['write', 'Build the module', 'Patient owns its alerts, so they are saved together. Return search results in pages of 20.'],
+    ['write', 'Open PatientDirectory', 'It answers two questions: does this patient exist, and what are the names of these ids. Asking for many ids at once avoids one query per row.']
+  ]},
+{ id: 'w6', stage: 2, who: 'You', title: 'Working hours', mod: 'scheduling', branch: 'working-hours',
+  goal: 'The app can answer: is this person working at that time?',
+  steps: [
+    ['learn', 'Learn: a rule plus exceptions', 'Store the normal week once, and only the days that differ. Never create a row for every day. Section 7.1 in docs/architecture/07-activities.md draws the rule.'],
+    ['test', 'Write WorkingHoursTest first', 'Plain Java, no database: normal day, day off, special hours, a new normal week before and after its start date, a day with two shifts.'],
+    ['write', 'Write WorkingHours until it is green', 'This is the heart of the module. Keep it free of HTTP and of saving.'],
+    ['write', 'Add UserDirectory and GET /api/staff in identity', 'Scheduling needs to know who is a dentist. Make it public in identity, as planned.'],
+    ['write', 'Add the tables and ScheduleService', 'Five tables: the two for the normal week, the two for exceptions, and dentist_preferences.'],
+    ['write', 'Add the endpoints', 'A dentist changes only their own hours. The role check goes on the controller, the "own" check in the service. Leave staff shifts for stage 6.']
+  ]},
+{ id: 'w7', stage: 2, who: 'You', title: 'Bookings', mod: 'scheduling', branch: 'bookings',
+  goal: 'The most important job in the app. Take it slowly.',
+  steps: [
+    ['learn', 'Learn: race condition', 'Two receptionists both see 11:00 as free and both save. Checking first is not enough, because both checks happen before either save. The database has to say no.'],
+    ['test', 'Write BookingTest for the states', 'Plain Java. Every arrow in docs/architecture/05-states.md is allowed, and every other move is refused.'],
+    ['write', 'Write the Booking entity', 'One method per arrow: accept, reject, cancel, arrive and so on. No setter for the status.'],
+    ['write', 'Add the table with its overlap guard', 'held_from and held_until are the time a booking blocks. Add the same guard for patient_id.', 'create extension if not exists btree_gist;\n\nalter table booking add constraint no_dentist_overlap\n  exclude using gist (dentist_user_id with =, tsrange(held_from, held_until) with &&)\n  where (status in (\'PENDING\', \'CONFIRMED\', \'ARRIVED\', \'IN_TREATMENT\', \'COMPLETED\'));'],
+    ['test', 'Write the parallel test', 'Two threads book the same time. Exactly one gets 201 and the other gets 409 slot_unavailable. parallelWrongPasswordsStillLockTheAccount in AuthIntegrationTest shows how.'],
+    ['write', 'Write BookingService.book', 'Patient exists, service is active, inside working hours, then save. Turn the database’s refusal into the 409.'],
+    ['write', 'Add accept, reject, cancel, move and walk-in', 'Cancelling late is marked, using the clinic’s time zone and its late-cancellation setting.'],
+    ['write', 'Add the calendar and the free times', 'Free times are the working hours minus the bookings. Test the edges: back-to-back bookings, and a gap that is one minute too short.'],
+    ['write', 'Add the dry run to changing hours', 'First answer which bookings would clash. When confirmed, save the hours and mark those bookings in one transaction.']
+  ]},
+{ id: 'w8', stage: 2, who: 'Other programmer', title: 'Notifications', mod: 'notifications', branch: 'notifications',
+  goal: 'The right person hears about it, and booking code knows nothing about notifications.',
+  steps: [
+    ['learn', 'Learn: events', 'BookingService announces "a booking is pending" and carries on. Whoever cares listens. That way scheduling never depends on notifications.'],
+    ['write', 'Publish the events in scheduling', 'Small public records with ids and times. Publish them with ApplicationEventPublisher inside the transaction.'],
+    ['write', 'Add the event table', 'Add spring-modulith-starter-jpa, and create event_publication in a migration. Copy its columns from the Spring Modulith documentation for the version in pom.xml.'],
+    ['test', 'Write the listener tests', 'A pending booking notifies that dentist only. A rejected one notifies every receptionist. If the listener fails, the booking is still saved.'],
+    ['write', 'Write the listeners and the four endpoints', 'Use @ApplicationModuleListener. Save a type and its values, never a finished sentence.'],
+    ['check', 'Check that nobody reads another’s', 'Marking someone else’s notification as read must answer 404.']
+  ]},
+{ id: 'w9', stage: 2, who: 'You', title: 'Visit steps and late warnings', mod: 'scheduling', branch: 'visit-steps',
+  goal: 'Arrived, in treatment, finished, with the real times.',
+  steps: [
+    ['test', 'Write the visit tests', 'Finishing at 10:40 instead of 11:00 makes 10:40 bookable. Finishing late is accepted even when the next booking has started. An assistant can move the steps.'],
+    ['write', 'Write VisitService and its controller', 'When a visit completes, held_until becomes the real end, but never later than planned. Otherwise a late visit would hit the overlap guard and could not be closed.'],
+    ['write', 'Write BookingWatcher', 'Runs every minute with @Scheduled. It warns once per booking, because it saves that it has warned.'],
+    ['test', 'Test it by moving the clock', 'Set the test Clock ahead and call the method directly. Never wait in a test.'],
+    ['write', 'Open VisitDirectory', 'Treatments, billing and reporting will read visits through it.'],
+    ['check', 'Milestone: show it to the dentist', 'With its screens, this is the first version worth showing. Watch someone from the clinic use it, and write down what confuses them.']
+  ]},
+
+{ id: 'w10', stage: 3, who: 'Other programmer', title: 'Change history', mod: 'audit', branch: 'change-history',
+  goal: 'Every edit of money, salary, stock or treatment shows who did it, and what it was before.',
+  steps: [
+    ['learn', 'Learn: before or after the commit', 'Notifications listen after the save, because a lost one is no disaster. History must be saved in the same transaction, so a change without a trace is impossible.'],
+    ['test', 'Write the tests', 'A price change leaves one entry with both prices. If saving the entry fails, the price is unchanged. Only the admin can read the history.'],
+    ['write', 'Add RecordChanged to shared', 'What kind of record, its id, who, and the values before and after.'],
+    ['write', 'Build the audit module', 'A plain @EventListener runs inside the same transaction. Store before and after as jsonb.'],
+    ['write', 'Publish it from catalog and settings', 'They exist already. Every later module publishes its own.']
+  ]},
+{ id: 'w11', stage: 3, who: 'You', title: 'Treatments of a visit', mod: 'treatments', branch: 'treatments',
+  goal: 'What was done, on which tooth, by whom.',
+  steps: [
+    ['learn', 'Learn: tooth numbers', 'FDI numbers have two digits: the quarter of the mouth, then the tooth. 36 is the lower left first molar. Adults have 11 to 48, children 51 to 85.'],
+    ['test', 'Write the tests', 'Tooth 36 is fine; 39 and 90 get 400; no tooth is allowed, as for a cleaning. Adding before the visit has started gets 409.'],
+    ['write', 'Build the module', 'A ToothNumber value class holds the rule. TreatmentService publishes RecordChanged on every edit and removal.'],
+    ['write', 'Open TreatmentDirectory', 'Billing will ask it what was done in a visit.']
+  ]},
+{ id: 'w12', stage: 3, who: 'Other programmer', title: 'Patient history and plans', mod: 'treatments', branch: 'patient-history',
+  goal: 'One page tells the whole story of a patient.',
+  steps: [
+    ['test', 'Write the tests', 'Newest visit first, with dentist, treatments and notes. A patient without visits gets an empty list, not an error.'],
+    ['write', 'Write HistoryService', 'Ask each module once for all the ids. Turn on SQL logging and count the queries: 50 visits must not mean 50 queries.'],
+    ['write', 'Add the treatment plans', 'Only a dentist can write them. States: open, finished, stopped.']
+  ]},
+
+{ id: 'w13', stage: 4, who: 'You', title: 'Receipt drafts and totals', mod: 'billing', branch: 'receipt-drafts',
+  goal: 'A receipt fills itself from the visit, and the total is always right.',
+  steps: [
+    ['learn', 'Learn: BigDecimal', 'double can’t store 0.1 exactly, so sums drift. Create amounts from text, compare them with compareTo, and round once at the end.'],
+    ['test', 'Write ReceiptCalculatorTest first', 'The example: 2,000, 10% off, 14% tax gives 2,052.00. Then: no discount, a fixed discount larger than the total, 100% off, no tax, and an amount that ends in half a piaster.'],
+    ['write', 'Write ReceiptCalculator until it is green', 'Plain Java, with no Spring and no database.'],
+    ['write', 'Add the tables and the draft endpoints', 'Each line copies the default price of that day. A changed price keeps the old one and who changed it.'],
+    ['test', 'Check who sees what', 'A receptionist opening a receipt gets no field with the original price. FINANCE_VIEW does.']
+  ]},
+{ id: 'w14', stage: 4, who: 'You', title: 'Issue, pay and cancel', mod: 'billing', branch: 'receipt-issue',
+  goal: 'Money is recorded once, and never disappears.',
+  steps: [
+    ['learn', 'Learn: why not a database sequence', 'A sequence skips a number when a transaction fails. A counter row that you lock doesn’t, because the number is given back.'],
+    ['test', 'Write the hard tests', 'Ten receipts issued at once get ten numbers in a row. Clicking "issue" twice makes one receipt. A second receipt for the same visit gets 409.'],
+    ['write', 'Write issueAndPay', 'Number, receipt and payment in one transaction. An issued receipt can’t be edited any more.'],
+    ['write', 'Write cancel', 'It needs a reason. The person who issued it can cancel on the same day, in the clinic’s time zone. FINANCE_VIEW can always.'],
+    ['write', 'Add "my cash today"', 'Only the caller’s own payments, with cash and card apart.'],
+    ['check', 'Search for a delete', 'There must be no way to delete a receipt: no endpoint, no repository call.']
+  ]},
+{ id: 'w15', stage: 4, who: 'Other programmer', title: 'Reports', mod: 'reporting', branch: 'reports',
+  goal: 'Dentists see their month, and the owner sees the income.',
+  steps: [
+    ['test', 'Write the tests', 'Without FINANCE_VIEW the money fields are missing, not zero. A cancelled receipt doesn’t count. A visit at 00:30 on the 1st belongs to the new month.'],
+    ['write', 'Build it without any table', 'Ask VisitDirectory, TreatmentDirectory and BillingReport. If you need a number they don’t give, add it to their public class.'],
+    ['check', 'Milestone: compare with paper', 'Enter one real day of the clinic and compare the total with their own notes.']
+  ]},
+
+{ id: 'w16', stage: 5, who: 'You', title: 'Supplies', mod: 'inventory', branch: 'supplies',
+  goal: 'Stock that is always right, even with two people using it.',
+  steps: [
+    ['test', 'Write the tests', 'Two people use the last box at once: one gets 409. Crossing the limit warns once. Restocking and dropping again warns again.'],
+    ['write', 'Build SupplyService', 'Lock the row, change the quantity, save the movement, all in one transaction. findForLogin in UserRepository shows the lock.'],
+    ['write', 'Connect low stock to notifications', 'Dentists and assistants are told.']
+  ]},
+{ id: 'w17', stage: 5, who: 'Other programmer', title: 'Instruments', mod: 'inventory', branch: 'instruments',
+  goal: 'Each instrument has a status and a history.',
+  steps: [
+    ['test', 'Write the state tests', 'The arrows are in section 5.3 of docs/architecture/05-states.md. A retired instrument never comes back.'],
+    ['write', 'Build InstrumentService', 'Same pattern as Booking: one method per arrow, and a row for each change.'],
+    ['write', 'Connect broken instruments to notifications', 'You and the other person both work in inventory now, so agree on the package first.']
+  ]},
+
+{ id: 'w18', stage: 6, who: 'You', title: 'Staff shifts', mod: 'scheduling', branch: 'staff-shifts',
+  goal: 'The same working hours, for receptionists and assistants.',
+  steps: [
+    ['test', 'Write the access tests', 'STAFF_SCHEDULE_MANAGE can edit a receptionist but not another dentist. Without it, nobody can edit their own shift except dentists.'],
+    ['write', 'Open ScheduleService for staff', 'Only the access rule changes. WorkingHours already works for everyone.']
+  ]},
+{ id: 'w19', stage: 6, who: 'You', title: 'Salaries', mod: 'payroll', branch: 'payroll',
+  goal: 'The right salary each month, seen only by the right people.',
+  steps: [
+    ['test', 'Write SalaryCalculatorTest first', '10,000 for 4 days of 5 hours, 6 extra and 3 missing hours, multiplier 1, gives 10,346.14. Then with 1.5, and with no extra hours.'],
+    ['write', 'Write SalaryCalculator', 'Keep every decimal until the end. Rounding the hour price early gives a wrong result.'],
+    ['test', 'Check the past stays the past', 'Raise a salary from March. February must not change.'],
+    ['write', 'Build the module', 'Copy salary, hours and multiplier into the month. Every endpoint needs PAYROLL_MANAGE.'],
+    ['check', 'Try to see it as a receptionist', 'Every payroll address must answer 403.']
+  ]},
+{ id: 'w20', stage: 6, who: 'Other programmer', title: 'Expenses', mod: 'expenses', branch: 'expenses',
+  goal: 'Each month starts with the usual costs already filled in.',
+  steps: [
+    ['test', 'Write the tests', 'Opening a month twice fills it once. If the computer was off for two months, both are filled. Editing January leaves February alone.'],
+    ['write', 'Build the module with MonthOpener', 'Runs at startup and daily. A unique constraint on month and recurring_expense_id makes running it twice safe.']
+  ]},
+
+{ id: 'c1', stage: 7, who: 'You', title: 'Close the open risks', branch: 'before-trial',
+  goal: 'Small known problems that matter once real people depend on the app.',
+  steps: [
+    ['write', 'Work through the known issues', 'The list is at the end of docs/stage-1-decisions.md: security headers, a password that is too long, losing the last admin and a few more.'],
+    ['write', 'Add the token version check', 'You chose this for later in decision 0007. A number on the user is compared on each request, so removed rights stop working at once.'],
+    ['decide', 'Two-step login for the admin?', 'The spec leaves it open. My recommendation is yes if the app will ever be reachable from outside the clinic.'],
+    ['check', 'Review who can see what', 'Go through every endpoint in the plan as each of the four roles. Money and salaries matter most.']
+  ]},
+{ id: 'c2', stage: 7, who: 'You', title: 'Prepare the clinic’s computer',
+  goal: 'It survives a power cut, a broken disk and a curious visitor.',
+  steps: [
+    ['decide', 'How phones get a trusted HTTPS connection', 'Installing the app on a phone needs it. The choices are a certificate installed on each phone, or a secure tunnel.'],
+    ['decide', 'Where the daily backup goes', 'Never on the same computer. It holds medical data, so encrypt it.'],
+    ['write', 'Automate the backup', 'Run pg_dump every night, keep 30 days, and make a failure visible to someone.'],
+    ['check', 'Restore a backup', 'On another computer, from the file alone. A backup you have never restored is only a hope.'],
+    ['write', 'Set real passwords', 'Database, admin and JWT_SECRET in deploy/.env. The admin password still has its example value today.'],
+    ['check', 'Pull the plug', 'Restart the computer without touching anything. The app must come back by itself.']
+  ]},
+{ id: 'c3', stage: 7, who: 'Both of you', title: 'The trial',
+  goal: 'The clinic runs its day on the app, and decides to keep it.',
+  steps: [
+    ['write', 'Write one page of help per role', 'In Arabic, with pictures: book a patient, accept a booking, make a receipt.'],
+    ['check', 'Run beside the paper for a week', 'Compare bookings and money at the end of each day.'],
+    ['write', 'Fix what hurts first', 'Collect problems in GitHub issues. Fix what stops the work before adding anything new.'],
+    ['decide', 'Ask the clinic for its decision', 'If they say yes, choose the hosting and move the database with a backup and a restore.']
+  ]}
+]
+};
+if (typeof module !== 'undefined') module.exports = ROAD;
+
+</script>
+<script>
+{
+const {stages,jobs}=ROAD,$=i=>document.getElementById(i),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tag={learn:'Learn',decide:'Decide together',test:'Test first',write:'Build',check:'Check'};
+const usual=j=>j.branch?[[['write','Start a branch','Always from the newest master.',`git switch master\ngit pull\ngit switch -c ${j.branch}`]],
+ [['write','Translate new error codes','Each new code needs a text in frontend/public/i18n/ar.json and en.json. A frontend test checks this. The Angular screen for this job can follow as its own branch.'],
+ ['check','Run every test','All green, including ModularityTests.','cd D:\\SMART-PROJECTS\\dentistry\\backend\n.\\mvnw.cmd test\ncd ..\\frontend\nnpx ng test --watch=false\ncd ..'],
+ ['check','Open the pull request','Push, open it on GitHub, and let the other person review it. Merge when it is green, then set the job to done on the plan.',`git push -u origin ${j.branch}`]]]:[[],[]];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+jobs.forEach(j=>{const [a,b]=usual(j);j.all=[...a,...j.steps,...b].map(s=>({id:slug(s[1]),kind:s[0],t:s[1],d:s[2],c:s[3]}))});
+const total=jobs.reduce((n,j)=>n+j.all.length,0),ticks=Object.fromEntries(jobs.map(j=>[j.id,new Set()]));
+const full=j=>j.all.every(s=>ticks[j.id].has(s.id)),left=j=>j.all.find(s=>!ticks[j.id].has(s.id));
+$('sum').innerHTML=`From where your code is today to the clinic using it: ${stages.length} stages, ${jobs.length} jobs, ${total} steps. Do them from top to bottom. The <a href="${PLAN_URL}">backend plan</a> shows what each module looks like when it is finished.`;
+$('line').innerHTML=stages.map((s,i)=>`<li><a href="#stage-${i+1}" id="l${i+1}"><i>${i+1}</i><span>${s[0]}</span><small></small></a></li>`).join('');
+$('road').innerHTML=stages.map((s,i)=>`<div class="stage" id="stage-${i+1}"><h2>Stage ${i+1}: ${s[0]}</h2><p>${s[1]}</p>${jobs.filter(j=>j.stage===i+1).map(j=>`<details id="${j.id}"><summary><b>${j.title}</b><span class="n"></span><span>${j.who==='Both of you'?j.who:j.who==='Either'?'You or the other programmer':j.who}</span></summary><div class="in"><p>${esc(j.goal)}</p>${j.mod?`<p><a href="${PLAN_URL}#m-${j.mod}">See ${j.mod} on the plan</a></p>`:''}${j.all.map(x=>`<div class="step"><input type="checkbox" id="${j.id}--${x.id}" data-j="${j.id}" data-s="${x.id}"><div><span class="tag ${x.kind}">${tag[x.kind]}</span><label for="${j.id}--${x.id}">${esc(x.t)}</label><p>${esc(x.d)}</p>${x.c?`<div class="code"><div class="bar"><button type="button" class="cp">Copy</button></div><pre tabindex="0">${esc(x.c)}</pre></div>`:''}</div></div>`).join('')}</div></details>`).join('')}</div>`).join('');
+const boxes=[...document.querySelectorAll('.step input')];
+const paint=()=>{const cur=jobs.find(j=>!full(j)),n=jobs.reduce((a,j)=>a+j.all.filter(s=>ticks[j.id].has(s.id)).length,0);
+ boxes.forEach(b=>{b.checked=ticks[b.dataset.j].has(b.dataset.s);b.closest('.step').classList.toggle('ok',b.checked)});
+ jobs.forEach(j=>{const e=$(j.id),k=j.all.filter(s=>ticks[j.id].has(s.id)).length;e.classList.toggle('past',full(j));e.classList.toggle('now',j===cur);e.querySelector('.n').textContent=`${k} of ${j.all.length}`});
+ let before=true;stages.forEach((s,i)=>{const js=jobs.filter(j=>j.stage===i+1),d=js.filter(full).length,a=$('l'+(i+1)),f=d===js.length;a.className=(f?'full ':cur&&cur.stage===i+1?'now ':'')+(before?'past':'');before=before&&f;a.querySelector('small').textContent=`${d} of ${js.length} jobs`});
+ const s=cur&&left(cur);
+ $('next').innerHTML=cur?`<div><p>Your next step, ${n} of ${total} done</p><h2>${esc(s.t)}</h2><p>${esc(cur.title)}</p></div><button type="button" id="go">Take me there</button>`:`<div><h2>You reached the end</h2><p>All ${total} steps are done.</p></div>`;
+ if(cur)$('go').onclick=()=>{$(cur.id).open=true;const b=$(cur.id+'--'+s.id);b.closest('.step').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});b.focus({preventScroll:true})};
+ return cur};
+const say=t=>$('save').textContent=t;
+const KEY='backend-road',here={load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const j in o)if(ticks[j]&&Array.isArray(o[j]))ticks[j]=new Set(o[j])}catch{}},save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(jobs.map(j=>[j.id,[...ticks[j.id]]]))));return true}catch{return false}}};
+let db=null,ready=false;const queue={};
+const put=(id,s,on)=>{on?ticks[id].add(s):ticks[id].delete(s);paint();
+ if(!db)return say(here.save()?'Saved in this browser on this computer.':'This browser did not let the page save your ticks.');
+ say('Saving…');queue[id]=(queue[id]||Promise.resolve()).then(()=>db.doc('road/'+id).set({done:[...ticks[id]]})).then(()=>say('Saved for everyone who can open this page.'),()=>{on?ticks[id].delete(s):ticks[id].add(s);paint();say('That tick was not saved. You may only have permission to view.')})};
+boxes.forEach(b=>{b.disabled=true;b.onchange=()=>put(b.dataset.j,b.dataset.s,b.checked)});
+const unlock=()=>{ready=true;boxes.forEach(b=>b.disabled=false)};
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const p=b.closest('.code').querySelector('pre');try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Press Ctrl+C'}setTimeout(()=>b.textContent='Copy',1800)});
+const first=paint();if(first)$(first.id).open=true;
+(async()=>{try{db=window.claude?.use?await claude.use('db'):null}catch{}
+ if(!db){here.load();const c=paint();if(c)$(c.id).open=true;unlock();return say('Your ticks are saved in this browser only.')}
+ const t=setTimeout(()=>say('Your ticks are slow to load. They will appear here when they arrive.'),10000);
+ db.collection('road').onSnapshot(snap=>{clearTimeout(t);snap.docs.forEach(d=>{const v=d.data();if(ticks[d.id]&&Array.isArray(v?.done))ticks[d.id]=new Set(v.done)});const c=paint();if(snap.metadata?.fromCache)return;if(!ready){if(c)$(c.id).open=true;unlock();say('Ticks are saved for everyone who can open this page.')}},
+ ()=>{clearTimeout(t);say('Your ticks could not be loaded. Reload the page to try again.')})})();
+}
+</script>
+</body>
+</html>

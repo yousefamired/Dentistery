@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic backend plan</title>
+<meta name="claude:search" content="The full build plan for a dental clinic's Spring Boot backend, as an interactive architecture map. Choose a module to see its classes, endpoints, tables and rules, follow a journey such as booking or billing across modules, and track who is building each piece of work and how far it is. Drawn like a metro map in green, amber and blue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0e12,#f2f4f7);--soft:light-dark(#565c66,#a9b1bd);--rule:light-dark(#d9dce1,#2c323b);--wire:light-dark(#8d95a0,#667080);--blue:light-dark(#0a5cff,#6f9dff);--amber:light-dark(#8a5a00,#ffb400);--green:light-dark(#007a45,#2fc183);--red:light-dark(#d81f18,#ff5a52);--panel:light-dark(#f4f4f2,#171b21);--done:light-dark(#007a45,#0a8450);--doing:#ffb400;--onred:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,section{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{padding-block:28px 4px}
+section{padding-block:56px 0}section:last-of-type{padding-bottom:72px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:30px;line-height:1.1;margin:0 0 10px}
+h3{font-weight:700;font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+code{font:500 .9em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chips button{min-height:44px;padding:4px 14px;border:1.5px solid var(--rule);border-radius:22px;background:transparent;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
+.work{display:grid;grid-template-columns:minmax(0,780px) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:currentColor}
+#map{min-width:760px}#cls{min-width:860px}
+figcaption{color:var(--soft);font-size:14px;padding-top:10px;max-width:80ch}
+.n{cursor:pointer}.n:focus{outline:none}.n:focus-visible .box,.n.sel .box{stroke:var(--red);stroke-width:4}
+.w{fill:none;stroke:var(--wire);stroke-width:1.7}.w.ev{stroke-dasharray:5 5}
+.on .w{opacity:.3}.on .n{opacity:.3}.on .n.hit{opacity:1}.on .w.hit{opacity:1;stroke:var(--red);stroke-width:3.5}
+aside{background:var(--panel);border-radius:14px;padding:22px}
+aside h2{font-size:23px}
+aside p:last-child{margin:0}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:0 0 12px 38px}
+ol li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--onred);font-weight:700;font-size:13px;display:grid;place-items:center;z-index:1}
+ol li:not(:last-child)::after{content:"";position:absolute;left:10px;top:12px;bottom:-10px;width:4px;background:var(--red)}
+ol small{display:block;font-size:13px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-weight:700;padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.note{color:var(--soft);font-size:14px;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 40px;margin-top:36px}
+ul{margin:0;padding:0;list-style:none}
+ul li{padding:9px 0;border-top:1px solid var(--rule)}
+.gap{margin-top:36px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 26px}
+.stage h3{grid-column:1/-1;margin:0}
+.job{background:var(--panel);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.job[data-s=doing]{border-color:var(--doing)}.job[data-s=done]{border-color:var(--done)}
+.job b{font-size:17px}
+.job p{margin:0;font-size:15px}
+.job .set{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;margin-top:auto;padding-top:8px}
+.job label{font-size:13px;color:var(--soft)}
+select,input{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg)}
+:disabled{opacity:.7;cursor:default}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--rule);margin:4px 0 8px;max-width:760px}
+.bar i{display:block;background:var(--done)}.bar i+i{background:var(--doing)}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.dec div{border-top:3px solid var(--ink);padding-top:12px}
+.dec p{margin:0 0 6px;font-size:15.5px}
+@media(max-width:1020px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.two,.dec,.stage{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}}
+@media(max-width:400px){.job .set{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Clinic backend plan</h1>
+<p id="sum"></p>
+</header>
+<main>
+<div class="chips" id="flows" role="group" aria-label="Choose a journey"></div>
+<div class="work">
+<figure>
+<div class="scroll"><svg id="map" viewBox="0 0 946 634" role="group" aria-label="Map of all backend modules. Modules at the top use the ones below them."></svg></div>
+<figcaption>An arrow means "uses". Arrows only point down, so there are no circles. A dashed arrow means "listens to events from". Only the main arrows are drawn, and choosing a module lists every module it uses. Green is finished, amber is partly built, outlined is still to build. The colours follow the work list below.</figcaption>
+</figure>
+<aside id="info" aria-live="polite"></aside>
+</div>
+</main>
+<section id="module">
+<h2 id="mt"></h2>
+<p id="ma"></p>
+<div class="chips" id="mods" role="group" aria-label="Choose a module"></div>
+<figure>
+<div class="scroll"><svg id="cls" role="group" aria-label="Classes of the chosen module and what each one needs"></svg></div>
+<figcaption id="cap"></figcaption>
+</figure>
+<div id="detail"></div>
+</section>
+<section>
+<h2>Who builds what</h2>
+<p>Track A and track B are a suggestion for two people. Work on different modules rarely touches the same files. When a job comes after one from the other track, agree on the public classes first, so nobody has to wait. This covers the backend only: each job also needs its Angular screen.</p>
+<div class="bar" id="bar" role="img"></div>
+<p id="prog"></p>
+<p id="save" class="note" role="status">Connecting to the shared list…</p>
+<div id="jobs" class="gap"></div>
+</section>
+<section>
+<h2>Decide these together</h2>
+<p>The map already assumes the recommended answers. If you choose differently, the map changes.</p>
+<div class="dec gap" id="dec"></div>
+</section>
+<section>
+<h2>Rules for two programmers</h2>
+<div class="two" style="margin-top:20px">
+<div><h3>In the code</h3><ul>
+<li>A module only uses another module’s public classes. Anything in <code>internal</code> is closed, and <code>ModularityTests</code> fails the build if someone reaches in.</li>
+<li>Only the owning module touches its tables. Store ids of other modules’ records, never their entities.</li>
+<li>A controller only calls its service. The checks for roles sit on the controller; the checks for “own” records sit in the service.</li>
+<li>Business errors are an <code>ApiException</code> with a code, and each code gets an Arabic and an English text.</li>
+<li>Money is <code>BigDecimal</code>. The current time comes from the injected <code>Clock</code>, so tests can set it.</li>
+</ul></div>
+<div><h3>In the team</h3><ul>
+<li>One branch and one pull request per job. The other person reviews it before it is merged.</li>
+<li>Nobody commits to the main branch directly, and tests must be green before a merge.</li>
+<li>Write the failing test first. “Done when” in the list above is what the test must prove.</li>
+<li>Never edit a migration that is already merged. Add a new one.</li>
+<li>To change a public class of a module, ask the other person first, because their code may use it.</li>
+<li>Write each decision down in <code>docs/decisions</code>.</li>
+</ul></div>
+</div>
+</section>
+<script>
+// The whole backend as data. index.html draws it.
+// classes: [name, kind, uses, what it does, built?]   kinds: c controller, j listener or timer, s service, h helper, r repository (uses = its tables)
+// endpoints: [method, path, who may call it, service method, note]
+const PLAN = {
+modules: {
+identity: {
+  stage: 1, pos: [0, 5, 6], about: 'Who the staff are, what each may do, and logging in.',
+  classes: [
+    ['AuthController', 'c', ['AuthService'], 'Login, token refresh and logout.', 1],
+    ['MeController', 'c', ['AccountService'], 'What a logged-in person does to their own account.', 1],
+    ['UserAdminController', 'c', ['UserAdminService'], 'Account management for the admin.', 1],
+    ['StaffController', 'c', ['UserDirectoryService'], 'A short staff list for pickers, such as choosing a dentist.'],
+    ['AuthService', 's', ['UserRepository', 'PasswordEncoder', 'TokenService', 'RefreshTokenService'], 'Checks the lock, then the password, then hands out tokens.', 1],
+    ['AccountService', 's', ['UserRepository', 'PasswordEncoder', 'RefreshTokenService'], 'Profile, language and own password.', 1],
+    ['UserAdminService', 's', ['UserRepository', 'PasswordEncoder', 'RefreshTokenService'], 'Creates, edits, deactivates and resets. Keeps at least one active admin.', 1],
+    ['UserDirectoryService', 's', ['UserRepository'], 'Implements UserDirectory: names by id, active users by role.'],
+    ['AdminBootstrap', 'j', ['UserRepository', 'PasswordEncoder'], 'Creates the first admin when the app starts with no users.', 1],
+    ['PasswordEncoder', 'h', [], 'BCrypt hashing. A Spring class, set up in SecurityConfig.', 1],
+    ['TokenService', 'h', [], 'Signs the 5-minute access token with JwtSecret. JWT part 2.'],
+    ['RefreshTokenService', 'h', ['RefreshTokenRepository'], 'Creates, rotates and deletes refresh tokens, and detects a reused one. JWT step 3. Replaces SessionRevoker.'],
+    ['UserRepository', 'r', ['app_user', 'user_role', 'user_permission'], 'Users with their roles and permissions.', 1],
+    ['RefreshTokenRepository', 'r', ['refresh_token'], 'Only the SHA-256 hash of each refresh token.']
+  ],
+  endpoints: [
+    ['POST', '/api/auth/login', 'Anyone', 'AuthService.login'],
+    ['POST', '/api/auth/refresh', 'Refresh cookie', 'AuthService.refresh', 'new'],
+    ['POST', '/api/auth/logout', 'Logged in', 'AuthService.logout', 'Spring Security handles it today'],
+    ['GET', '/api/me', 'Logged in', 'AccountService.me'],
+    ['PUT', '/api/me/language', 'Logged in', 'AccountService.changeLanguage'],
+    ['PUT', '/api/me/password', 'Logged in', 'AccountService.changePassword'],
+    ['GET', '/api/users', 'Admin', 'UserAdminService.list'],
+    ['POST', '/api/users', 'Admin', 'UserAdminService.create'],
+    ['PUT', '/api/users/{id}', 'Admin', 'UserAdminService.update'],
+    ['POST', '/api/users/{id}/password-reset', 'Admin', 'UserAdminService.resetPassword'],
+    ['GET', '/api/staff?role=', 'Logged in', 'UserDirectoryService.list', 'new']
+  ],
+  doors: [['CurrentUserProvider', 'Who is making this request. Every module uses it.'], ['UserDirectory', 'Names by id, and active users by role. New.']],
+  events: [],
+  tables: [['app_user', 'username, full_name, password_hash, language, active, failed_login_count, locked_until'], ['user_role', 'user_id, role'], ['user_permission', 'user_id, permission'], ['refresh_token', 'user_id, token_hash, family_id, expires_at, replaced_at (new)']],
+  rules: ['Five wrong passwords lock the account for 15 minutes.', 'FINANCE_VIEW and PAYROLL_MANAGE only go to accounts with the dentist role.', 'The clinic always keeps one active admin.', 'SessionRevoker and the two spring_session tables go away in JWT step 6.']
+},
+settings: {
+  stage: 1, pos: [2, 4], about: 'Everything that differs between clinics, so reselling needs no code change.',
+  classes: [
+    ['SettingsController', 'c', ['SettingsService'], 'Read and change the clinic settings and logo.', 1],
+    ['SettingsService', 's', ['ClinicSettingsRepository', 'CurrentUserProvider', 'Publishes events'], 'Loads and updates the one settings row. Implements ClinicSettingsProvider.', 1],
+    ['ClinicSettingsRepository', 'r', ['clinic_settings'], 'The single settings row.', 1]
+  ],
+  endpoints: [
+    ['GET', '/api/settings', 'Logged in', 'SettingsService.current'],
+    ['PUT', '/api/settings', 'Admin', 'SettingsService.update'],
+    ['GET', '/api/settings/logo', 'Logged in', 'SettingsService.logo', 'new'],
+    ['PUT', '/api/settings/logo', 'Admin', 'SettingsService.changeLogo', 'new']
+  ],
+  doors: [['ClinicSettingsProvider', 'The current settings, read-only.']],
+  events: [['RecordChanged', 'the overtime multiplier or another setting changes', 'audit']],
+  tables: [['clinic_settings', 'clinic_name, currency, default_language, overtime_multiplier, pending_too_long_hours, late_cancellation_hours, plus logo and time_zone (new)']],
+  rules: ['Changing a setting never changes past receipts or salaries. They keep their own copy.']
+},
+shared: {
+  stage: 1, pos: [0, 6, 6], about: 'A few small building blocks with no business meaning of their own.',
+  classes: [
+    ['ApiException', 'h', [], 'A business error with a status and a code the screen can translate.', 1],
+    ['ApiExceptionHandler', 'h', [], 'Turns every error into the same JSON shape.', 1],
+    ['Money', 'h', [], 'The one rounding rule: 2 decimals, half-up, once at the end.'],
+    ['RecordChanged', 'h', [], 'The event for change history: what changed, who did it, before and after.']
+  ],
+  endpoints: [], doors: [['ApiException', 'Throw it from any service.'], ['Money', 'Round with it, nowhere else.'], ['RecordChanged', 'Publish it when a money, salary, stock or treatment record is edited.']],
+  events: [], tables: [], rules: ['If something has a business meaning, it belongs in a real module, not here.']
+},
+catalog: {
+  stage: 2, pos: [0, 4], about: 'The list of services the clinic offers, with a default price and duration.',
+  classes: [
+    ['CatalogController', 'c', ['CatalogService'], 'Read and edit the service list.'],
+    ['CatalogService', 's', ['CatalogItemRepository', 'CurrentUserProvider', 'Publishes events'], 'Adds, edits and retires services. Implements ServiceCatalog.'],
+    ['CatalogItemRepository', 'r', ['catalog_item'], 'One row per service. Not named Service, because Spring already uses that word.']
+  ],
+  endpoints: [
+    ['GET', '/api/services', 'Logged in', 'CatalogService.list'],
+    ['POST', '/api/services', 'PRICE_LIST_MANAGE', 'CatalogService.add'],
+    ['PUT', '/api/services/{id}', 'PRICE_LIST_MANAGE', 'CatalogService.update']
+  ],
+  doors: [['ServiceCatalog', 'Name, default price and default duration of a service.']],
+  events: [['RecordChanged', 'a price changes', 'audit']],
+  tables: [['catalog_item', 'name_ar, name_en, default_price, default_minutes, active']],
+  rules: ['A service is never deleted, only made inactive.', 'An inactive service can’t be booked, but old visits still show it.']
+},
+patients: {
+  stage: 2, pos: [1, 4], about: 'Who the patients are, how to reach them, and their medical alerts.',
+  classes: [
+    ['PatientController', 'c', ['PatientService'], 'Search, open, add and edit patients.'],
+    ['PatientService', 's', ['PatientRepository', 'CurrentUserProvider'], 'Keeps patient details and alerts. Implements PatientDirectory.'],
+    ['PatientRepository', 'r', ['patient', 'medical_alert'], 'Patients with their alerts. Searches by name or phone.']
+  ],
+  endpoints: [
+    ['GET', '/api/patients?search=', 'Logged in', 'PatientService.search'],
+    ['GET', '/api/patients/{id}', 'Logged in', 'PatientService.open'],
+    ['POST', '/api/patients', 'Receptionist, dentist', 'PatientService.add'],
+    ['PUT', '/api/patients/{id}', 'Receptionist, dentist', 'PatientService.update'],
+    ['PUT', '/api/patients/{id}/alerts', 'Receptionist, dentist', 'PatientService.changeAlerts']
+  ],
+  doors: [['PatientDirectory', 'Checks that a patient exists, and gives name and phone by id.']],
+  events: [],
+  tables: [['patient', 'full_name, phone, birth_date, notes, created_at'], ['medical_alert', 'patient_id, text']],
+  rules: ['Medical alerts come back with every patient, so no screen can forget them.', 'Two patients may share a phone number, as families do.']
+},
+scheduling: {
+  stage: 2, pos: [1, 3], about: 'Working hours, bookings and the steps of a visit. The heart of the app.',
+  classes: [
+    ['ScheduleController', 'c', ['ScheduleService'], 'Working hours of dentists and staff, and auto-accept.'],
+    ['CalendarController', 'c', ['CalendarService'], 'The calendar and the free times.'],
+    ['BookingController', 'c', ['BookingService'], 'Book, move, accept, reject, cancel.'],
+    ['VisitController', 'c', ['VisitService'], 'Arrived, started, finished, didn’t come.'],
+    ['BookingWatcher', 'j', ['BookingRepository', 'ClinicSettingsProvider', 'Publishes events'], 'Runs every minute. Finds visits running late and bookings pending too long, and warns once for each.'],
+    ['ScheduleService', 's', ['WeeklyPatternRepository', 'ScheduleExceptionRepository', 'DentistPreferencesRepository', 'BookingRepository', 'CurrentUserProvider', 'UserDirectory', 'Publishes events'], 'Changes hours. With dryRun it only reports which bookings would clash.'],
+    ['CalendarService', 's', ['WorkingHours', 'BookingRepository', 'PatientDirectory', 'UserDirectory'], 'Puts hours and bookings together, and works out the free times.'],
+    ['BookingService', 's', ['WorkingHours', 'BookingRepository', 'DentistPreferencesRepository', 'PatientDirectory', 'ServiceCatalog', 'ClinicSettingsProvider', 'CurrentUserProvider', 'Publishes events'], 'Checks hours and overlaps, then saves the booking as pending or confirmed.'],
+    ['VisitService', 's', ['BookingRepository', 'CurrentUserProvider'], 'Moves a visit through its steps and records the real times. Implements VisitDirectory.'],
+    ['WorkingHours', 'h', ['WeeklyPatternRepository', 'ScheduleExceptionRepository'], 'Answers one question: is this person working then? The exception for that date wins, otherwise the normal week.'],
+    ['WeeklyPatternRepository', 'r', ['weekly_pattern', 'weekly_pattern_hours'], 'Normal weeks, each with a start date.'],
+    ['ScheduleExceptionRepository', 'r', ['schedule_exception', 'schedule_exception_hours'], 'Different hours, or a day off, on one date.'],
+    ['DentistPreferencesRepository', 'r', ['dentist_preferences'], 'Auto-accept on or off.'],
+    ['BookingRepository', 'r', ['booking'], 'Bookings and visits. A visit is a booking that has started.']
+  ],
+  endpoints: [
+    ['GET', '/api/schedules/{userId}?from=&to=', 'Logged in', 'ScheduleService.hours'],
+    ['PUT', '/api/schedules/{userId}/weekly?dryRun=', 'Own (dentist), STAFF_SCHEDULE_MANAGE', 'ScheduleService.changeWeek', 'dentists change their own; the permission is for staff shifts'],
+    ['PUT', '/api/schedules/{userId}/exceptions/{date}?dryRun=', 'Own (dentist), STAFF_SCHEDULE_MANAGE', 'ScheduleService.changeDay'],
+    ['DELETE', '/api/schedules/{userId}/exceptions/{date}?dryRun=', 'Own (dentist), STAFF_SCHEDULE_MANAGE', 'ScheduleService.clearDay'],
+    ['PUT', '/api/schedules/me/auto-accept', 'Dentist', 'ScheduleService.setAutoAccept'],
+    ['GET', '/api/calendar?from=&to=&dentistId=', 'Logged in', 'CalendarService.calendar'],
+    ['GET', '/api/free-times?dentistId=&date=&minutes=', 'Receptionist, dentist', 'CalendarService.freeTimes'],
+    ['POST', '/api/bookings', 'Receptionist, dentist (own)', 'BookingService.book'],
+    ['POST', '/api/bookings/walk-in', 'Receptionist, dentist (own)', 'BookingService.walkIn'],
+    ['PUT', '/api/bookings/{id}/time', 'Receptionist, dentist (own)', 'BookingService.move'],
+    ['POST', '/api/bookings/{id}/accept', 'Dentist (own)', 'BookingService.accept'],
+    ['POST', '/api/bookings/{id}/reject', 'Dentist (own)', 'BookingService.reject'],
+    ['POST', '/api/bookings/{id}/cancel', 'Receptionist, dentist (own)', 'BookingService.cancel'],
+    ['POST', '/api/visits/{bookingId}/arrive', 'Dentist, receptionist, assistant', 'VisitService.arrive'],
+    ['POST', '/api/visits/{bookingId}/start', 'Dentist, receptionist, assistant', 'VisitService.start'],
+    ['POST', '/api/visits/{bookingId}/complete', 'Dentist, receptionist, assistant', 'VisitService.complete'],
+    ['POST', '/api/visits/{bookingId}/no-show', 'Dentist, receptionist, assistant', 'VisitService.noShow']
+  ],
+  doors: [['VisitDirectory', 'A visit by booking id, a patient’s visits, and a dentist’s monthly counts.']],
+  events: [['BookingPending', 'a booking waits for the dentist', 'notifications'], ['BookingAccepted', 'the dentist says yes', 'notifications'], ['BookingRejected', 'the dentist says no', 'notifications'], ['NeedsRescheduling', 'a change of hours hits a booking', 'notifications'], ['PendingTooLong', 'no answer near the start time', 'notifications'], ['RunningLate', 'a visit passes its planned end', 'notifications']],
+  tables: [['weekly_pattern', 'user_id, effective_from'], ['weekly_pattern_hours', 'pattern_id, weekday, from_time, to_time'], ['schedule_exception', 'user_id, date'], ['schedule_exception_hours', 'exception_id, from_time, to_time (none = day off)'], ['dentist_preferences', 'user_id, auto_accept'], ['booking', 'patient_id, dentist_user_id, catalog_item_id, start_at, planned_minutes, actual_start, actual_end, held_from, held_until, status, late_cancellation, late_warned_at, pending_warned_at, created_by']],
+  rules: ['Two people must not get the same time. PostgreSQL enforces it with an exclusion constraint, so even two clicks in the same second are safe.', 'A pending booking holds its time.', 'Each status change is a method on Booking that refuses illegal moves.', 'Finishing early or cancelling frees the time at once.', 'Moving a pending booking keeps it pending. Moving one that needs a new time confirms it.', 'A patient can’t have two bookings at the same time.']
+},
+treatments: {
+  stage: 3, pos: [0, 2], about: 'What was done in each visit, the treatment plans, and the patient’s history.',
+  classes: [
+    ['TreatmentController', 'c', ['TreatmentService'], 'The treatment lines of a visit.'],
+    ['TreatmentPlanController', 'c', ['TreatmentPlanService'], 'Plans for work over several visits.'],
+    ['HistoryController', 'c', ['HistoryService'], 'All visits of one patient.'],
+    ['TreatmentService', 's', ['TreatmentRepository', 'VisitDirectory', 'ServiceCatalog', 'CurrentUserProvider', 'Publishes events'], 'Adds, edits and removes lines. Implements TreatmentDirectory.'],
+    ['TreatmentPlanService', 's', ['TreatmentPlanRepository', 'PatientDirectory', 'CurrentUserProvider', 'Publishes events'], 'Keeps the current case of a patient.'],
+    ['HistoryService', 's', ['TreatmentRepository', 'VisitDirectory', 'ServiceCatalog', 'UserDirectory'], 'Joins visits with what was done and by whom.'],
+    ['TreatmentRepository', 'r', ['treatment_record'], 'One row per treatment done.'],
+    ['TreatmentPlanRepository', 'r', ['treatment_plan'], 'One row per plan.']
+  ],
+  endpoints: [
+    ['GET', '/api/visits/{bookingId}/treatments', 'Logged in', 'TreatmentService.ofVisit'],
+    ['POST', '/api/visits/{bookingId}/treatments', 'Dentist, receptionist, assistant', 'TreatmentService.add'],
+    ['PUT', '/api/treatments/{id}', 'Dentist, receptionist, assistant', 'TreatmentService.update'],
+    ['DELETE', '/api/treatments/{id}', 'Dentist, receptionist, assistant', 'TreatmentService.remove', 'kept in the change history'],
+    ['GET', '/api/patients/{id}/history', 'Logged in', 'HistoryService.ofPatient'],
+    ['GET', '/api/patients/{id}/plans', 'Logged in', 'TreatmentPlanService.ofPatient'],
+    ['POST', '/api/patients/{id}/plans', 'Dentist', 'TreatmentPlanService.add'],
+    ['PUT', '/api/plans/{id}', 'Dentist', 'TreatmentPlanService.update']
+  ],
+  doors: [['TreatmentDirectory', 'The treatments of a visit, and a dentist’s monthly counts by type.']],
+  events: [['RecordChanged', 'a treatment or plan is edited or removed', 'audit']],
+  tables: [['treatment_record', 'booking_id, catalog_item_id, tooth (FDI number such as 36), notes, recorded_by, recorded_at'], ['treatment_plan', 'patient_id, dentist_user_id, description, status']],
+  rules: ['Treatments can only be added once the visit has started.', 'Changing a treatment later never changes a receipt that was already issued.']
+},
+billing: {
+  stage: 4, pos: [0, 1], about: 'Receipts, payments and the cash drawer.',
+  classes: [
+    ['ReceiptController', 'c', ['ReceiptService'], 'Create, edit, issue, cancel and list receipts.'],
+    ['CashController', 'c', ['CashService'], 'What one person collected today.'],
+    ['ReceiptService', 's', ['ReceiptCalculator', 'ReceiptRepository', 'ReceiptNumberRepository', 'TreatmentDirectory', 'VisitDirectory', 'ServiceCatalog', 'PatientDirectory', 'CurrentUserProvider', 'Publishes events'], 'Fills the receipt from the visit, tracks changed prices, issues and cancels.'],
+    ['CashService', 's', ['PaymentRepository', 'CurrentUserProvider'], 'Adds up a person’s own payments.'],
+    ['BillingReportService', 's', ['ReceiptRepository', 'PaymentRepository'], 'Implements BillingReport for the reporting module.'],
+    ['ReceiptCalculator', 'h', [], 'Plain Java with no database: subtotal, minus discount, plus tax, rounded once.'],
+    ['ReceiptRepository', 'r', ['receipt', 'receipt_line'], 'Receipts with their lines.'],
+    ['PaymentRepository', 'r', ['payment'], 'Money received.'],
+    ['ReceiptNumberRepository', 'r', ['receipt_counter'], 'The next receipt number, locked while it is taken.']
+  ],
+  endpoints: [
+    ['POST', '/api/receipts', 'Receptionist', 'ReceiptService.draft', 'filled from the visit'],
+    ['PUT', '/api/receipts/{id}', 'Receptionist', 'ReceiptService.edit', 'drafts only'],
+    ['POST', '/api/receipts/{id}/issue', 'Receptionist', 'ReceiptService.issueAndPay'],
+    ['POST', '/api/receipts/{id}/cancel', 'Issuer (same day), FINANCE_VIEW', 'ReceiptService.cancel', 'a reason is required'],
+    ['GET', '/api/receipts/{id}', 'Logged in', 'ReceiptService.open', 'the original price shows only with FINANCE_VIEW'],
+    ['GET', '/api/patients/{id}/receipts', 'Logged in', 'ReceiptService.ofPatient', 'part of the patient file'],
+    ['GET', '/api/receipts?from=&to=', 'FINANCE_VIEW', 'ReceiptService.list'],
+    ['GET', '/api/cash/mine?date=', 'Receptionist', 'CashService.mine', 'own payments only']
+  ],
+  doors: [['BillingReport', 'Revenue by month and by dentist.']],
+  events: [['RecordChanged', 'a price is changed, or a receipt is issued or cancelled', 'audit']],
+  tables: [['receipt', 'number, booking_id, patient_id, dentist_user_id, status, discount_type, discount_value, tax_rate_percent, total, issued_by, issued_at, cancel_reason'], ['receipt_line', 'receipt_id, catalog_item_id, tooth, default_price, price, price_changed_by'], ['payment', 'receipt_id, amount, method, received_by, received_at'], ['receipt_counter', 'next_number']],
+  rules: ['2,000 minus 10% plus 14% tax is 2,052. That example is the first test.', 'Receipts are never deleted. A wrong one is cancelled and a new one is issued.', 'Numbers run in order and are never reused.', 'A visit has at most one receipt that is not cancelled.', 'Owed (receipt) and received (payment) stay separate, so installments can be added later.']
+},
+reporting: {
+  stage: 4, pos: [0, 0], about: 'Read-only pages that add up what other modules know.',
+  classes: [
+    ['ActivityController', 'c', ['ActivityService'], 'A dentist’s own month.'],
+    ['RevenueController', 'c', ['RevenueService'], 'The clinic’s income.'],
+    ['ActivityService', 's', ['VisitDirectory', 'TreatmentDirectory', 'BillingReport', 'CurrentUserProvider'], 'Visits, patients and treatments. Adds money only with FINANCE_VIEW.'],
+    ['RevenueService', 's', ['BillingReport', 'UserDirectory'], 'Income by month and by dentist.']
+  ],
+  endpoints: [
+    ['GET', '/api/reports/my-activity?month=', 'Dentist', 'ActivityService.mine'],
+    ['GET', '/api/reports/revenue?from=&to=', 'FINANCE_VIEW', 'RevenueService.revenue']
+  ],
+  doors: [], events: [], tables: [],
+  rules: ['It has no tables. It asks the other modules, so the numbers can’t disagree.', 'A test proves that a dentist without FINANCE_VIEW gets no money fields at all.']
+},
+notifications: {
+  stage: 2, pos: [4, 1], about: 'The bell: tells the right people that something needs them.',
+  classes: [
+    ['NotificationController', 'c', ['NotificationService'], 'My notifications and the unread count.'],
+    ['BookingEventsListener', 'j', ['NotificationService', 'UserDirectory', 'PatientDirectory'], 'Hears the six scheduling events and decides who to tell.'],
+    ['InventoryEventsListener', 'j', ['NotificationService', 'UserDirectory'], 'Hears low stock and broken tools. Stage 5.'],
+    ['NotificationService', 's', ['NotificationRepository', 'CurrentUserProvider'], 'Saves one notification per person and marks them as read.'],
+    ['NotificationRepository', 'r', ['notification'], 'One row per person and message.']
+  ],
+  endpoints: [
+    ['GET', '/api/notifications', 'Logged in', 'NotificationService.mine'],
+    ['GET', '/api/notifications/unread-count', 'Logged in', 'NotificationService.unread'],
+    ['POST', '/api/notifications/{id}/read', 'Logged in', 'NotificationService.markRead', 'own only'],
+    ['POST', '/api/notifications/read-all', 'Logged in', 'NotificationService.markAllRead']
+  ],
+  doors: [], events: [], hears: ['scheduling', 'inventory'],
+  tables: [['notification', 'user_id, type, params, created_at, read_at'], ['event_publication', 'Spring Modulith’s own table, so an event is not lost if the app stops']],
+  rules: ['It stores a type and values, not a sentence, so each person reads it in their own language.', 'It listens after the booking is saved. A failed notification never cancels a booking.']
+},
+audit: {
+  stage: 3, pos: [5, 4], about: 'Who changed what, when, and what it was before.',
+  classes: [
+    ['AuditController', 'c', ['AuditService'], 'The change history of one record.'],
+    ['RecordChangeListener', 'j', ['AuditService'], 'Hears RecordChanged from every module.'],
+    ['AuditService', 's', ['AuditEntryRepository', 'UserDirectory'], 'Saves and reads entries.'],
+    ['AuditEntryRepository', 'r', ['audit_entry'], 'Entries are only added, never changed.']
+  ],
+  endpoints: [['GET', '/api/audit?type=&recordId=', 'Admin', 'AuditService.ofRecord']],
+  doors: [], events: [],
+  tables: [['audit_entry', 'record_type, record_id, changed_by, changed_at, before, after']],
+  rules: ['It saves in the same transaction as the change. If the history can’t be written, the change doesn’t happen either.', 'Only the admin sees it, because it contains salaries and prices.']
+},
+inventory: {
+  stage: 5, pos: [4, 4], about: 'Supplies that run out, and instruments that break.',
+  classes: [
+    ['SupplyController', 'c', ['SupplyService'], 'Gloves, anesthetic and other supplies.'],
+    ['InstrumentController', 'c', ['InstrumentService'], 'Instruments and devices, one by one.'],
+    ['SupplyService', 's', ['SupplyRepository', 'StockMovementRepository', 'CurrentUserProvider', 'Publishes events'], 'Use up and restock. Warns when stock drops below the limit.'],
+    ['InstrumentService', 's', ['InstrumentRepository', 'InstrumentChangeRepository', 'CurrentUserProvider', 'Publishes events'], 'Changes the status and warns when something breaks.'],
+    ['SupplyRepository', 'r', ['supply'], 'The row is locked while its quantity changes.'],
+    ['StockMovementRepository', 'r', ['stock_movement'], 'Every change of quantity.'],
+    ['InstrumentRepository', 'r', ['instrument'], 'One row per instrument.'],
+    ['InstrumentChangeRepository', 'r', ['instrument_status_change'], 'Every change of status.']
+  ],
+  endpoints: [
+    ['GET', '/api/supplies', 'Dentist, assistant', 'SupplyService.list'],
+    ['POST', '/api/supplies', 'Dentist, assistant', 'SupplyService.add'],
+    ['PUT', '/api/supplies/{id}', 'Dentist, assistant', 'SupplyService.update'],
+    ['POST', '/api/supplies/{id}/use', 'Dentist, assistant', 'SupplyService.use'],
+    ['POST', '/api/supplies/{id}/restock', 'Dentist, assistant', 'SupplyService.restock'],
+    ['GET', '/api/supplies/{id}/movements', 'Dentist, assistant', 'SupplyService.movements'],
+    ['GET', '/api/instruments', 'Dentist, assistant', 'InstrumentService.list'],
+    ['POST', '/api/instruments', 'Dentist, assistant', 'InstrumentService.add'],
+    ['PUT', '/api/instruments/{id}/status', 'Dentist, assistant', 'InstrumentService.changeStatus']
+  ],
+  doors: [],
+  events: [['LowStock', 'stock drops below its limit', 'notifications'], ['InstrumentBroken', 'an instrument is marked broken', 'notifications'], ['RecordChanged', 'the details of a supply are edited', 'audit']],
+  tables: [['supply', 'name, unit, quantity, low_stock_limit, active'], ['stock_movement', 'supply_id, change, reason, by_user, at'], ['instrument', 'name, status'], ['instrument_status_change', 'instrument_id, from_status, to_status, by_user, at']],
+  rules: ['Stock can’t go below zero.', 'LowStock fires when the limit is crossed, not on every use after that.', 'A retired instrument can’t come back.']
+},
+payroll: {
+  stage: 6, pos: [2, 3], about: 'Monthly salaries of receptionists and assistants.',
+  classes: [
+    ['SalaryTermsController', 'c', ['SalaryTermsService'], 'Salary, days and hours per employee.'],
+    ['PayrollController', 'c', ['PayrollService'], 'One month of salaries.'],
+    ['SalaryTermsService', 's', ['SalaryTermsRepository', 'UserDirectory', 'CurrentUserProvider', 'Publishes events'], 'Sets new terms from a date. Old terms stay.'],
+    ['PayrollService', 's', ['SalaryCalculator', 'SalaryTermsRepository', 'MonthlyPayrollRepository', 'ClinicSettingsProvider', 'UserDirectory', 'CurrentUserProvider', 'Publishes events'], 'Saves extra and missing hours, and copies the salary and multiplier used.'],
+    ['SalaryCalculator', 'h', [], 'Plain Java with no database: the salary formula, rounded once.'],
+    ['SalaryTermsRepository', 'r', ['salary_terms'], 'Terms with their start date.'],
+    ['MonthlyPayrollRepository', 'r', ['monthly_payroll'], 'One row per employee and month.']
+  ],
+  endpoints: [
+    ['GET', '/api/payroll/terms', 'PAYROLL_MANAGE', 'SalaryTermsService.list'],
+    ['PUT', '/api/payroll/terms/{userId}', 'PAYROLL_MANAGE', 'SalaryTermsService.change'],
+    ['GET', '/api/payroll/months/{month}', 'PAYROLL_MANAGE', 'PayrollService.month'],
+    ['PUT', '/api/payroll/months/{month}/{userId}', 'PAYROLL_MANAGE', 'PayrollService.enterHours']
+  ],
+  doors: [], events: [['RecordChanged', 'terms or hours change', 'audit']],
+  tables: [['salary_terms', 'user_id, monthly_salary, days_per_week, hours_per_day, effective_from'], ['monthly_payroll', 'user_id, month, monthly_salary, hours_per_month, extra_hours, missing_hours, overtime_multiplier, final_salary']],
+  rules: ['10,000 for 4 days of 5 hours, plus 6 and minus 3 hours, is 10,346.14. That example is the first test.', 'Only receptionists and assistants. Dentists are paid outside the app.', 'A past month keeps the numbers it was calculated with.']
+},
+expenses: {
+  stage: 6, pos: [3, 4], about: 'Rent, electricity and other running costs, month by month.',
+  classes: [
+    ['ExpenseController', 'c', ['ExpenseService'], 'The expenses of a month.'],
+    ['RecurringExpenseController', 'c', ['RecurringExpenseService'], 'Costs that come back every month.'],
+    ['MonthOpener', 'j', ['ExpenseService'], 'Fills the new month from the recurring list. Runs at startup and daily, so a PC that was off catches up.'],
+    ['ExpenseService', 's', ['MonthlyExpenseRepository', 'RecurringExpenseRepository', 'CurrentUserProvider', 'Publishes events'], 'Adds, edits and totals a month.'],
+    ['RecurringExpenseService', 's', ['RecurringExpenseRepository', 'CurrentUserProvider', 'Publishes events'], 'Keeps the list and the usual amounts.'],
+    ['MonthlyExpenseRepository', 'r', ['monthly_expense'], 'What was really paid.'],
+    ['RecurringExpenseRepository', 'r', ['recurring_expense'], 'The usual costs.']
+  ],
+  endpoints: [
+    ['GET', '/api/expenses/months/{month}', 'FINANCE_VIEW', 'ExpenseService.month'],
+    ['POST', '/api/expenses/months/{month}', 'FINANCE_VIEW', 'ExpenseService.addOneOff'],
+    ['PUT', '/api/expenses/{id}', 'FINANCE_VIEW', 'ExpenseService.update'],
+    ['GET', '/api/expenses/recurring', 'FINANCE_VIEW', 'RecurringExpenseService.list'],
+    ['POST', '/api/expenses/recurring', 'FINANCE_VIEW', 'RecurringExpenseService.add'],
+    ['PUT', '/api/expenses/recurring/{id}', 'FINANCE_VIEW', 'RecurringExpenseService.update']
+  ],
+  doors: [], events: [['RecordChanged', 'an amount changes', 'audit']],
+  tables: [['recurring_expense', 'name, usual_amount, active'], ['monthly_expense', 'month, name, amount, recurring_expense_id (empty = one-off)']],
+  rules: ['A recurring cost appears once per month, enforced by a unique constraint.', 'Editing one month never changes the usual amount or other months.']
+}
+},
+// Arrows drawn at rest. The rest of the dependencies follow from these.
+wires: ['reporting>billing', 'billing>treatments', 'treatments>scheduling', 'scheduling>catalog', 'scheduling>patients', 'scheduling>settings', 'payroll>settings', 'catalog>identity', 'patients>identity', 'settings>identity', 'expenses>identity', 'inventory>identity', 'audit>identity', 'notifications~scheduling', 'notifications~inventory'],
+// Journeys: [title, steps as [module, class, text]]
+flows: [
+  ['Book an appointment', [['identity', 'Access token check', 'confirms who is calling and that they are a receptionist.'], ['scheduling', 'BookingController', 'receives the patient, dentist, service and start time.'], ['patients', 'PatientDirectory', 'confirms that the patient exists.'], ['catalog', 'ServiceCatalog', 'gives the default duration.'], ['scheduling', 'WorkingHours', 'confirms that the dentist works then.'], ['scheduling', 'BookingRepository', 'saves it. The database refuses an overlap, and the answer is 409 slot_unavailable.'], ['scheduling', 'BookingService', 'publishes BookingPending, unless auto-accept is on. Then the booking is confirmed at once.'], ['notifications', 'BookingEventsListener', 'tells the dentist.']]],
+  ['Accept or reject', [['scheduling', 'BookingController', 'receives the answer of the dentist.'], ['identity', 'CurrentUserProvider', 'shows that it is this dentist’s own booking.'], ['scheduling', 'Booking', 'moves from pending to confirmed or rejected, and refuses any other move. A rejected booking frees its time.'], ['notifications', 'BookingEventsListener', 'tells the receptionists.']]],
+  ['Change working hours', [['scheduling', 'ScheduleController', 'receives the new hours with dryRun on.'], ['scheduling', 'ScheduleService', 'saves nothing and answers with the bookings that would clash.'], ['scheduling', 'ScheduleController', 'receives the same request again after the dentist confirms.'], ['scheduling', 'ScheduleService', 'saves the hours and marks those bookings in one transaction.'], ['notifications', 'BookingEventsListener', 'asks the receptionists to find new times.']]],
+  ['Run a visit', [['scheduling', 'VisitController', 'marks the patient as arrived, then in treatment.'], ['scheduling', 'VisitService', 'records the real start time.'], ['treatments', 'TreatmentService', 'saves each treatment with its tooth number.'], ['scheduling', 'VisitService', 'records the real end. The unused time is free again.']]],
+  ['Bill the visit', [['billing', 'ReceiptController', 'asks for a receipt for the visit.'], ['treatments', 'TreatmentDirectory', 'lists what was done.'], ['catalog', 'ServiceCatalog', 'gives the default prices.'], ['billing', 'ReceiptCalculator', 'works out discount, tax and total.'], ['billing', 'ReceiptService', 'takes the next number, then saves the receipt and the payment together.'], ['audit', 'RecordChangeListener', 'keeps who changed a price, in the same transaction.']]],
+  ['Open a patient file', [['patients', 'PatientController', 'gives the details and medical alerts.'], ['treatments', 'HistoryController', 'gives the visits, treatments and plans.'], ['billing', 'ReceiptController', 'gives the receipts. The screen makes these calls itself, so patients never needs to know about billing.']]],
+  ['Running late', [['scheduling', 'BookingWatcher', 'looks every minute for visits past their planned end.'], ['scheduling', 'BookingRepository', 'marks the visit as warned, so it fires once.'], ['notifications', 'BookingEventsListener', 'tells the receptionists who is waiting next.']]],
+  ['Stock runs low', [['inventory', 'SupplyController', 'receives how much was used.'], ['inventory', 'SupplyService', 'locks the row, lowers the quantity and saves a movement.'], ['notifications', 'InventoryEventsListener', 'tells dentists and assistants when the limit is crossed.']]],
+  ['Pay salaries', [['payroll', 'PayrollController', 'receives the extra and missing hours.'], ['identity', 'UserDirectory', 'confirms that the person is a receptionist or assistant.'], ['settings', 'ClinicSettingsProvider', 'gives the overtime multiplier.'], ['payroll', 'SalaryCalculator', 'works out the final salary.'], ['audit', 'RecordChangeListener', 'keeps the change.']]]
+],
+// Work: [id, stage, track, title, modules, after, done when, starting status]
+work: [
+  ['w1', 1, 'Done', 'Login, users and settings', ['identity', 'settings', 'shared'], [], 'Built and tested.', 'done'],
+  ['w2', 1, 'A', 'JWT login', ['identity'], ['w1'], 'Access and refresh tokens work, and the session code is gone.', 'doing'],
+  ['w3', 1, 'B', 'Team setup', [], [], 'The code is in a private GitHub repository, and every pull request runs the tests.', 'todo'],
+  ['w21', 2, 'A', 'Clinic logo and time zone', ['settings'], ['w3'], 'The admin can set both, and the clock follows the time zone.', 'todo'],
+  ['w4', 2, 'B', 'Service list', ['catalog'], ['w3'], 'Services can be added, edited and retired, with rights checked.', 'todo'],
+  ['w5', 2, 'B', 'Patients and alerts', ['patients'], ['w3'], 'A patient can be added and found by name or phone.', 'todo'],
+  ['w6', 2, 'A', 'Working hours', ['scheduling', 'identity'], ['w21'], 'WorkingHours passes tests for day off, special hours and a new normal week. UserDirectory exists.', 'todo'],
+  ['w7', 2, 'A', 'Bookings', ['scheduling'], ['w4', 'w5', 'w6'], 'Two bookings at the same second: one wins, one gets 409.', 'todo'],
+  ['w8', 2, 'B', 'Notifications', ['notifications'], ['w7'], 'A pending booking shows up for the dentist, even after a restart.', 'todo'],
+  ['w9', 2, 'A', 'Visit steps and late warnings', ['scheduling'], ['w7'], 'Finishing early frees the time. A late visit warns once.', 'todo'],
+  ['w10', 3, 'B', 'Change history', ['audit', 'shared'], ['w3'], 'An edit and its history entry are saved together or not at all.', 'todo'],
+  ['w11', 3, 'A', 'Treatments of a visit', ['treatments'], ['w9', 'w10'], 'Lines can be added, edited and removed, with history kept.', 'todo'],
+  ['w12', 3, 'B', 'Patient history and plans', ['treatments'], ['w11'], 'One call shows every visit with what was done.', 'todo'],
+  ['w13', 4, 'A', 'Receipt drafts and totals', ['billing'], ['w11'], 'The 2,052 example passes. Changed prices keep the original.', 'todo'],
+  ['w14', 4, 'A', 'Issue, pay and cancel', ['billing'], ['w13'], 'Numbers have no gaps under parallel requests. Nothing can be deleted.', 'todo'],
+  ['w15', 4, 'B', 'Reports', ['reporting'], ['w12', 'w14'], 'Money is missing from the answer without FINANCE_VIEW.', 'todo'],
+  ['w16', 5, 'A', 'Supplies', ['inventory'], ['w8', 'w10'], 'Stock never goes below zero. Low stock warns once.', 'todo'],
+  ['w17', 5, 'B', 'Instruments', ['inventory'], ['w8', 'w10'], 'Only legal status changes work, and each one is logged.', 'todo'],
+  ['w18', 6, 'A', 'Staff shifts', ['scheduling'], ['w6'], 'STAFF_SCHEDULE_MANAGE can edit shifts of receptionists and assistants.', 'todo'],
+  ['w19', 6, 'A', 'Salaries', ['payroll'], ['w10'], 'The 10,346.14 example passes. Past months never change.', 'todo'],
+  ['w20', 6, 'B', 'Expenses', ['expenses'], ['w10'], 'A new month fills itself exactly once.', 'todo']
+],
+// Decisions: [question, recommendation, why, needed before]
+decisions: [
+  ['Should treatments be a module of its own?', 'Yes, separate from patients.', 'The older diagram has one patients module that needs scheduling. But scheduling needs patients to book one, and that is a circle the build refuses. Two modules break it.', 'w5'],
+  ['Do basic patients move into stage 2?', 'Yes.', 'The spec builds patients after booking, but a booking needs a patient. Name, phone and alerts come first. History stays in stage 3.', 'w5'],
+  ['How do two people number database migrations?', 'Use the date and time, such as V20270103_1430__booking.sql.', 'If both of you write V4, one of you has to rename it. Update your branch from main before merging, so the newest number always comes last.', 'w4'],
+  ['Which clock does the clinic use?', 'A time zone setting, starting with Africa/Cairo.', '“Cancelled less than 2 hours before” needs the clinic’s local time, and Egypt changes its clocks in summer.', 'w21'],
+  ['How do notifications reach the screen?', 'Ask the server every 30 seconds.', 'It is simple and works everywhere. Live push can replace it later without touching other modules.', 'w8'],
+  ['One history event, or one per module?', 'One shared RecordChanged event.', 'The older diagram has one event per module. A single event lets audit work without knowing any other module.', 'w10'],
+  ['How are teeth recorded?', 'A tooth number field first.', 'The number is the data either way. A drawn tooth chart can come later as a screen on top of it.', 'w11'],
+  ['Cash only, or cash and card?', 'Store the method: cash or card.', 'The cash drawer total is wrong if card payments are mixed in.', 'w13']
+]
+};
+if (typeof module !== 'undefined') module.exports = PLAN;
+
+</script>
+<script>
+{
+const {modules:M,wires,flows,work,decisions}=PLAN,ids=Object.keys(M);
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const all=k=>ids.flatMap(m=>M[m].classes.filter(c=>c[1]===k)).length,cap=s=>s[0].toUpperCase()+s.slice(1);
+const count=(f)=>ids.reduce((n,m)=>n+f(M[m]).length,0);
+$('sum').textContent=`The finished backend: ${ids.length} modules, ${all('c')} controllers, ${all('s')} services, ${all('r')} repositories, ${count(m=>m.endpoints)} endpoints and ${count(m=>m.tables)} tables. Choose a journey to follow it, or a module to open it.`;
+// dependencies come from the classes themselves
+const door={};ids.forEach(m=>M[m].doors.forEach(d=>door[d[0]]=m));
+const deps=Object.fromEntries(ids.map(m=>[m,new Set(M[m].hears||[])]));
+ids.forEach(m=>M[m].classes.forEach(c=>c[1]!=='r'&&c[2].forEach(u=>door[u]&&door[u]!==m&&deps[m].add(door[u]))));
+const usedBy=m=>ids.filter(x=>deps[x].has(m));
+const state=Object.fromEntries(work.map(w=>[w[0],{status:w[7],owner:''}]));
+// ---- module map
+const W=140,H=58,box=m=>{const [c,r,span]=M[m].pos;return {x:8+156*c,y:8+94*r,w:(span||1)*156-16,h:H}};
+const curve=(a,b)=>{const s=box(a),t=box(b),x1=s.x+s.w/2,y1=s.y+H,y2=t.y-2,x2=t.w>W?x1:t.x+t.w/2,d=Math.max(24,(y2-y1)/2);return `M${x1} ${y1}C${x1} ${y1+d} ${x2} ${y2-d} ${x2} ${y2}`};
+const mark=(id,c,s)=>`<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="${s}" markerHeight="${s}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(${c})"/></marker>`;
+$('map').innerHTML=`<defs>${mark('a','--wire',9)}${mark('ar','--red',13)}</defs>`+wires.map((w,i)=>{const [a,b]=w.split(/[>~]/);return `<path class="w${w.includes('~')?' ev':''}" id="w${i}" d="${curve(a,b)}" marker-end="url(#a)"/>`}).join('')
++ids.map(m=>{const b=box(m);return `<g class="n" id="n-${m}" tabindex="0" role="button" aria-label="${m}, stage ${M[m].stage}"><rect class="box" x="${b.x}" y="${b.y}" width="${b.w}" height="${H}" rx="10" stroke-width="2"/><text x="${b.x+b.w/2}" y="${b.y+26}" text-anchor="middle" font-size="17" font-weight="700">${m}</text><text x="${b.x+b.w/2}" y="${b.y+45}" text-anchor="middle" font-size="13.5">Stage ${M[m].stage}</text></g>`}).join('');
+const modState=m=>{const s=work.filter(w=>w[4].includes(m)).map(w=>state[w[0]].status);return s.every(x=>x==='done')?'done':s.some(x=>x!=='todo')?'doing':'todo'};
+const paintStates=()=>ids.forEach(m=>{const s=modState(m),g=$('n-'+m),r=g.querySelector('rect');r.setAttribute('fill',s==='done'?'var(--done)':s==='doing'?'var(--doing)':'var(--bg)');r.setAttribute('stroke',s==='done'?'var(--done)':s==='doing'?'var(--doing)':'var(--ink)');g.style.color=s==='done'?'#fff':s==='doing'?'#0c0e12':'var(--ink)'});
+const light=(hit,sel)=>{$('map').classList.toggle('on',!!hit);ids.forEach(m=>{$('n-'+m).classList.toggle('hit',!!hit&&hit.has(m));$('n-'+m).classList.toggle('sel',m===sel)});
+ wires.forEach((w,i)=>{const [a,b]=w.split(/[>~]/),on=!!hit&&hit.has(a)&&hit.has(b)&&(!sel||a===sel||b===sel),p=$('w'+i);p.classList.toggle('hit',on);p.setAttribute('marker-end',on?'url(#ar)':'url(#a)')})};
+const press=(box,i)=>[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+const list=a=>a.length?a.join(', '):'none';
+$('flows').innerHTML='<button type="button">Whole map</button>'+flows.map(f=>`<button type="button">${f[0]}</button>`).join('');
+$('mods').innerHTML=ids.map(m=>`<button type="button">${m}</button>`).join('');
+const overview=()=>{press($('flows'),0);light(null);$('info').innerHTML=`<h2>How to read it</h2><p><b>Bottom:</b> identity and shared, which every other module needs.</p><p><b>Middle:</b> catalog, patients and scheduling. Together they make a booking.</p><p><b>Left column:</b> the path of the money. A visit becomes treatments, then a receipt, then a report.</p><p><b>Right side:</b> supplies, expenses, salaries and history. They hardly touch the rest, so a second person can build them without getting in the way.</p>`};
+const flow=i=>{const f=flows[i];press($('flows'),i+1);light(new Set(f[1].map(s=>s[0])));$('info').innerHTML=`<h2>${f[0]}</h2><ol>${f[1].map(([m,c,t])=>`<li><b>${c}</b> ${esc(t)}<small>${m}</small></li>`).join('')}</ol>`};
+const pick=(m,go)=>{press($('flows'),-1);light(new Set([m,...deps[m],...usedBy(m)]),m);
+ $('info').innerHTML=`<h2>${cap(m)}</h2><p>${esc(M[m].about)}</p><h3>Uses</h3><p>${list([...deps[m]])}${m==='shared'||m==='identity'?'':', and shared'}</p><h3>Used by</h3><p>${m==='shared'?'every module':list(usedBy(m))}</p><h3>Size</h3><p>${M[m].classes.length} main classes, ${M[m].endpoints.length} endpoints, ${M[m].tables.length} tables</p>`;detail(m);
+ if(go)$('module').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+// ---- one module
+const look={c:'--blue',j:'--blue',s:'--amber',r:'--green',h:'--ink',d:'--soft'};
+const detail=m=>{const o=M[m];press($('mods'),ids.indexOf(m));$('mt').textContent='Inside '+m;$('ma').textContent=o.about;
+ const by=k=>o.classes.filter(c=>k.includes(c[1])),own=new Set(o.classes.map(c=>c[0]));
+ const outs=[...new Set(o.classes.filter(c=>c[1]!=='r').flatMap(c=>c[2]).filter(u=>!own.has(u)))].map(u=>[u,'d',[],door[u]?'from '+door[u]:(n=>n===1?o.events[0][0]:n+' kinds, listed below')(new Set(o.events.map(e=>e[0])).size)]);
+ const cols=[by('cj'),by('s'),[...by('h'),...by('r'),...outs]],rowH=62,n=Math.max(...cols.map(c=>c.length)),ht=n*rowH+34,P={},X=[0,310,650],BW=[250,250,300];
+ cols.forEach((c,i)=>{const step=Math.min(ht-34,n*rowH)/Math.max(c.length,1);c.forEach((k,j)=>P[k[0]]={x:X[i],y:30+step*j+(step-rowH)/2,w:BW[i],i,k})});
+ const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s,wv=[];
+ for(const c of o.classes)if(c[1]!=='r')for(const u of c[2]){const a=P[c[0]],b=P[u];if(!a||!b)continue;const y1=a.y+24,y2=b.y+24;
+  wv.push([c[0],u,a.i===b.i?`M${a.x+a.w} ${y1}C${a.x+a.w+38} ${y1} ${b.x+b.w+38} ${y2} ${b.x+b.w+3} ${y2}`:`M${a.x+a.w} ${y1}C${a.x+a.w+46} ${y1} ${b.x-46} ${y2} ${b.x-3} ${y2}`])}
+ $('cls').setAttribute('viewBox',`-3 0 1004 ${ht}`);
+ $('cls').innerHTML=`<defs>${mark('b','--wire',9)}${mark('br','--red',13)}</defs>`+['Starts here','Service','Needs'].map((t,i)=>cols[i].length?`<text x="${X[i]}" y="16" font-size="15" font-weight="700">${t}</text>`:'').join('')
+ +wv.map((w,i)=>`<path class="w" id="c${i}" d="${w[2]}" marker-end="url(#b)"/>`).join('')
+ +Object.values(P).map(({x,y,w,k})=>{const v=look[k[1]],built=k[4],sub=k[1]==='r'?k[2].join(', '):k[1]==='d'?k[3]:k[1]==='j'?'event listener or timer':k[1]==='h'?'helper':k[1]==='c'?'controller':'service';
+  return `<g class="n" data-k="${k[0]}" tabindex="0" role="button" aria-label="${k[0]}"><rect class="box" x="${x}" y="${y}" width="${w}" height="48" rx="9" fill="${k[1]==='d'?'var(--panel)':'var(--bg)'}" stroke="var(${v})" stroke-width="2.4"${built||k[1]==='d'?'':' stroke-dasharray="6 4"'}/><text x="${x+12}" y="${y+21}" font-size="15" font-weight="700">${k[0]}</text><text x="${x+12}" y="${y+38}" font-size="13">${esc(cut(sub,w>260?46:36))}</text></g>`}).join('');
+ $('cap').textContent='Blue starts the work, amber is a service, green is a repository with its tables, grey belongs to another module. A dashed border means the class is not written yet. Choose a class to see only its connections.';
+ let cur=null;$('cls').classList.remove('on');
+ $('cls').querySelectorAll('.n').forEach(g=>{const act=()=>{const k=g.dataset.k;cur=cur===k?null:k;const near=new Set([cur]);wv.forEach((w,i)=>{const h=cur&&(w[0]===cur||w[1]===cur),p=$('c'+i);if(h){near.add(w[0]);near.add(w[1])}p.classList.toggle('hit',!!h);p.setAttribute('marker-end',h?'url(#br)':'url(#b)')});
+  $('cls').classList.toggle('on',!!cur);$('cls').querySelectorAll('.n').forEach(e=>{e.classList.toggle('hit',near.has(e.dataset.k));e.classList.toggle('sel',e.dataset.k===cur)})};
+  g.onclick=act;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}});
+ $('detail').innerHTML=(o.endpoints.length?`<div class="gap"><h3>Endpoints</h3><table class="stack"><thead><tr><th>Request</th><th>Who may call it</th><th>Method</th></tr></thead><tbody>${o.endpoints.map(e=>`<tr><td><code><b>${e[0]}</b> ${esc(e[1])}</code>${e[4]?`<span class="note">${esc(e[4])}</span>`:''}</td><td>${esc(e[2])}</td><td><code>${e[3]}</code></td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:8px">The admin passes every role and permission check.</p></div>`:'')
+ +`<div class="gap"><h3>Classes</h3><table class="stack"><thead><tr><th>Class</th><th>What it does</th></tr></thead><tbody>${o.classes.map(c=>`<tr><td><code><b>${c[0]}</b></code></td><td>${esc(c[3])}</td></tr>`).join('')}</tbody></table></div>`
+ +`<div class="two">`+(o.tables.length?`<div><h3>Tables</h3><ul>${o.tables.map(t=>`<li><code><b>${t[0]}</b></code><span class="note">${esc(t[1])}</span></li>`).join('')}</ul></div>`:'')
+ +`<div><h3>Rules to test</h3><ul>${o.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`
+ +(o.doors.length?`<div><h3>What other modules may use</h3><ul>${o.doors.map(d=>`<li><code><b>${d[0]}</b></code><span class="note">${esc(d[1])}</span></li>`).join('')}</ul></div>`:'')
+ +(o.events.length?`<div><h3>Events it sends</h3><ul>${o.events.map(e=>`<li><code><b>${e[0]}</b></code><span class="note">When ${esc(e[1])}. Heard by ${e[2]}.</span></li>`).join('')}</ul></div>`:'')+'</div>'};
+// ---- work list
+const title=Object.fromEntries(work.map(w=>[w[0],w[3]])),names=['','Foundation','Booking','Patient file and history','Money from visits','Tools and supplies','Shifts, salaries and expenses'],label={todo:'To do',doing:'In progress',done:'Done'};
+$('jobs').innerHTML=[1,2,3,4,5,6].map(s=>`<div class="stage"><h3>Stage ${s}: ${names[s]}</h3>${work.filter(w=>w[1]===s).map(w=>`<div class="job" id="j-${w[0]}"><b>${w[3]}</b><p>${w[2]==='Done'?'':'Track '+w[2]+'. '}${w[5].length?'After: '+w[5].map(a=>title[a].toLowerCase().replace('jwt','JWT')).join(', ')+'.':w[2]==='Done'?'':'Can start now.'}</p><p><b style="font-size:15px">Done when:</b> ${esc(w[6])}</p><div class="set"><label>Status<select id="s-${w[0]}" disabled>${Object.keys(label).map(k=>`<option value="${k}">${label[k]}</option>`).join('')}</select></label><label>Who<input id="o-${w[0]}" maxlength="40" autocomplete="off" placeholder="Name" disabled></label></div></div>`).join('')}</div>`).join('');
+const paintWork=()=>{const n=k=>work.filter(w=>state[w[0]].status===k).length;
+ work.forEach(([id])=>{const s=state[id],a=$('s-'+id),b=$('o-'+id);$('j-'+id).dataset.s=s.status;if(document.activeElement!==a)a.value=s.status;if(document.activeElement!==b)b.value=s.owner});
+ $('bar').innerHTML=`<i style="width:${n('done')/work.length*100}%"></i><i style="width:${n('doing')/work.length*100}%"></i>`;
+ const t=`${n('done')} of ${work.length} jobs done, ${n('doing')} in progress`;$('bar').setAttribute('aria-label',t);$('prog').textContent=t+'.';paintStates()};
+$('dec').innerHTML=decisions.map(d=>`<div><h3>${esc(d[0])}</h3><p><b>${esc(d[1])}</b></p><p>${esc(d[2])}</p><p class="note">Needed before: ${title[d[3]].toLowerCase()}</p></div>`).join('');
+[...$('flows').children].forEach((b,i)=>b.onclick=()=>i?flow(i-1):overview());
+[...$('mods').children].forEach((b,i)=>b.onclick=()=>pick(ids[i]));
+ids.forEach(m=>{const g=$('n-'+m);g.onclick=()=>pick(m,innerWidth<1020);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(m)}}});
+paintWork();detail('scheduling');overview();
+const route=()=>{const h=location.hash.slice(1),f=h.match(/^flow-(\d+)$/),m=h.match(/^m-(\w+)$/);if(f&&flows[f[1]-1])flow(f[1]-1);else if(m&&M[m[1]])pick(m[1])};
+route();addEventListener('hashchange',route);
+// ---- shared status, kept in the page's database
+const say=t=>$('save').textContent=t;
+const connect=async()=>{let db=null;try{db=window.claude?.use?await claude.use('db'):null}catch{}
+ if(!db)return say('This is a downloaded copy, so status and names can’t be changed here. Use the page on claude.ai for that.');
+ const wait=setTimeout(()=>say('The shared list is slow to answer. It will appear here when it does.'),10000);
+ db.collection('work').onSnapshot(snap=>{clearTimeout(wait);
+  snap.docs.forEach(d=>{const v=d.data();if(state[d.id]&&v)state[d.id]={status:label[v.status]?v.status:state[d.id].status,owner:typeof v.owner==='string'?v.owner.slice(0,40):''}});
+  paintWork();if(snap.metadata?.fromCache)return;
+  work.forEach(([id])=>{$('s-'+id).disabled=false;$('o-'+id).disabled=false});say('Changes are saved for everyone who can open this page.')},
+  ()=>{clearTimeout(wait);say('The shared list could not be loaded. Reload the page to try again.')});
+ const queue={};
+ const save=id=>{const next={status:$('s-'+id).value,owner:$('o-'+id).value.trim()};if(next.status===state[id].status&&next.owner===state[id].owner)return;const before=state[id];state[id]=next;paintWork();say('Saving…');
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.doc('work/'+id).set(next)).then(()=>say('Saved for everyone who can open this page.'),()=>{if(state[id]===next)state[id]=before;paintWork();say('That change was not saved. You may only have permission to view.')})};
+ work.forEach(([id])=>{$('s-'+id).onchange=()=>save(id);$('o-'+id).onchange=()=>save(id)})};
+connect();
+}
+</script>
+</body>
+</html>
