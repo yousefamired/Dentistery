@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dentistry clinic system — architecture walkthrough</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body { margin:0; padding:24px; background:#DDE5E2; }
+.slide { max-width:1280px; margin:0 auto; aspect-ratio:16/9; overflow:hidden; border-radius:12px; }
+.frame { width:1920px; height:1080px; transform-origin:0 0; }
+.frame > section { width:1920px; height:1080px; }
+body > .note { max-width:1280px; margin:12px auto 40px; font:16px/1.5 'Rubik', Arial, sans-serif; color:#10233A; }
+section { padding:128px; box-sizing:border-box; background:#F7F8F5; color:#10233A; font-family:'Rubik', Arial, sans-serif; display:flex; flex-direction:column; }
+section.dark { background:#10233A; color:#F7F8F5; }
+section.accent { background:#2BB5A3; color:#10233A; justify-content:center; }
+.eyebrow { font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#17766A; margin:0 0 16px; }
+.dark .eyebrow { color:#5FD3C2; }
+.accent .eyebrow { color:#10233A; }
+h1 { font-size:112px; font-weight:700; line-height:1.05; margin:0 0 32px; }
+h2 { font-size:64px; font-weight:700; line-height:1.1; margin:0 0 48px; }
+h3 { font-size:32px; font-weight:600; line-height:1.2; margin:0 0 12px; color:#10233A; }
+.dark h3 { color:#F7F8F5; }
+p { font-size:28px; line-height:1.4; color:#4A5568; margin:0; }
+.dark p { color:#BFD8D5; }
+.accent p { color:#10233A; }
+.lead { font-size:40px; line-height:1.35; }
+.big { font-size:88px; font-weight:700; line-height:1.1; color:#10233A; margin:0 0 40px; }
+.foot { margin-top:auto; font-size:28px; }
+.foot b { color:#10233A; }
+.dark .foot b { color:#F7F8F5; }
+.mono { font-family:'JetBrains Mono', 'Courier New', monospace; }
+.cover { justify-content:center; }
+.chips { display:flex; flex-wrap:wrap; gap:16px; }
+.chip { font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; font-weight:600; padding:12px 24px; border-radius:999px; background:#E1ECE9; color:#10233A; margin:0; }
+.dark .chip { background:#1D3A57; color:#F7F8F5; }
+.chip.hot { background:#2BB5A3; color:#10233A; }
+.cards { display:flex; gap:32px; }
+.card { flex:1; background:#E9F0EE; border-radius:20px; padding:40px; box-sizing:border-box; }
+.dark .card { background:#1A3350; }
+.card p { font-size:26px; }
+.card .num { font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; font-weight:600; color:#17766A; margin:0 0 12px; }
+.dark .card .num { color:#5FD3C2; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+.grid4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:24px; }
+.band { margin-top:40px; background:#10233A; border-radius:20px; padding:36px 40px; box-sizing:border-box; display:flex; align-items:center; gap:32px; }
+.band p { color:#BFD8D5; }
+.band b { color:#F7F8F5; }
+.band .chip { color:#10233A; }
+.layer-row { display:flex; align-items:center; gap:24px; margin:0 0 20px; }
+.layer-label { width:220px; font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#4A5568; margin:0; }
+.flow { display:flex; align-items:center; gap:16px; margin:0 0 48px; }
+.arrow { font-size:40px; color:#17766A; margin:0; }
+.state { font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; font-weight:600; padding:20px 28px; border-radius:14px; background:#10233A; color:#F7F8F5; margin:0; white-space:nowrap; }
+.warn { background:#FBE9DF; border-radius:20px; padding:32px 40px; margin-top:32px; }
+.warn p { color:#7A2E0E; }
+table { border-collapse:collapse; width:100%; }
+th { font-size:24px; text-align:left; padding:14px 20px; color:#17766A; font-family:'JetBrains Mono', 'Courier New', monospace; border-bottom:2px solid #10233A; }
+td { font-size:26px; padding:14px 20px; color:#10233A; border-bottom:1px solid #C9D6D2; vertical-align:top; }
+.money td { font-size:28px; padding:10px 0; }
+.money td.r { text-align:right; font-family:'JetBrains Mono', 'Courier New', monospace; }
+.money tr.total td { font-weight:700; border-bottom:none; border-top:2px solid #10233A; }
+.card ol, .card ul { margin:0; padding-left:36px; }
+.card li { font-size:26px; line-height:1.5; color:#4A5568; }
+</style>
+</head>
+<body>
+<div class="slide"><div class="frame">
+<section id="cover" class="dark cover">
+<p class="eyebrow">Architecture walkthrough · December 2026</p>
+<h1>Dentistry clinic system</h1>
+<p class="lead" style="max-width:1300px;margin:0 0 64px;">How it’s built, why it’s built that way, and what we build first.</p>
+<div class="chips">
+<p class="chip">Java 25</p><p class="chip">Spring Boot</p><p class="chip">Spring Modulith</p><p class="chip">Angular</p><p class="chip">PostgreSQL</p><p class="chip">Docker Compose</p>
+</div>
+</section>
+</div></div>
+<p class="note"><b>1 / 15</b> This deck is the short tour. The full diagrams live in the repo under docs/architecture, and the full requirements in docs/superpowers/specs.</p>
+<div class="slide"><div class="frame">
+<section id="what">
+<p class="eyebrow">What it’s for</p>
+<h2>One clinic’s whole day, in one place</h2>
+<div class="cards">
+<div class="card"><p class="num">01</p><h3>Schedules</h3><p>Dentists publish free time. Receptionists fill it. Dentists accept or reject, or switch on auto-accept.</p></div>
+<div class="card"><p class="num">02</p><h3>Patients</h3><p>One file per patient: medical alerts up top, every visit, and the current treatment plan.</p></div>
+<div class="card"><p class="num">03</p><h3>Money</h3><p>Receipts built from the visit’s treatments. Salaries and expenses for authorized eyes only.</p></div>
+<div class="card"><p class="num">04</p><h3>Tools</h3><p>Consumables counted with low-stock alerts. Instruments tracked by status. Every change logged.</p></div>
+</div>
+<p class="foot">Built for <b>one clinic</b>, resold by changing <b>settings</b>, not code. Arabic and English, on computers and phones.</p>
+</section>
+</div></div>
+<p class="note"><b>2 / 15</b> Four pillars. Everything else (notifications, reports, audit) serves these four.</p>
+<div class="slide"><div class="frame">
+<section id="people">
+<p class="eyebrow">Who uses it</p>
+<h2>Four roles, plus permissions for the money</h2>
+<div class="grid4">
+<div class="card"><h3>Admin</h3><p>Super user. Manages users, roles, permissions and settings. Can edit anything, and every edit is recorded.</p></div>
+<div class="card"><h3>Dentist</h3><p>Own working hours, accepts or rejects bookings, books own patients, records treatments.</p></div>
+<div class="card"><h3>Receptionist</h3><p>Adds patients, books into free time, takes visit payments. Never sees revenue.</p></div>
+<div class="card"><h3>Assistant</h3><p>Tools and supplies. Can add treatment lines and move visits through their steps.</p></div>
+</div>
+<div class="band">
+<p style="flex:1;"><b>A role is what you are. A permission is what you may do.</b> One account can hold several roles: the owner doctor is usually Admin + Dentist.</p>
+<div class="chips" style="flex:1;"><p class="chip hot">FINANCE_VIEW</p><p class="chip hot">PAYROLL_MANAGE</p><p class="chip">PRICE_LIST_MANAGE</p><p class="chip">STAFF_SCHEDULE_MANAGE</p></div>
+</div>
+</section>
+</div></div>
+<p class="note"><b>3 / 15</b> The two highlighted permissions can only be given to dentists. The system enforces that, so a receptionist can never get money access by mistake.</p>
+<div class="slide"><div class="frame">
+<section id="modules">
+<p class="eyebrow">The parts</p>
+<h2>One program, thirteen modules, arrows point down</h2>
+<div style="display:flex;gap:48px;">
+<div style="flex:2;">
+<div class="layer-row"><p class="layer-label">reports</p><div class="chips"><p class="chip">reporting</p></div></div>
+<div class="layer-row"><p class="layer-label">money &amp; files</p><div class="chips"><p class="chip">billing</p><p class="chip">patients</p></div></div>
+<div class="layer-row"><p class="layer-label">daily work</p><div class="chips"><p class="chip">scheduling</p><p class="chip">inventory</p><p class="chip">payroll</p><p class="chip">expenses</p></div></div>
+<div class="layer-row"><p class="layer-label">reference</p><div class="chips"><p class="chip">catalog</p></div></div>
+<div class="layer-row"><p class="layer-label">foundation</p><div class="chips"><p class="chip hot">identity</p><p class="chip hot">shared</p><p class="chip hot">settings</p></div></div>
+<p style="font-size:24px;margin-top:24px;">Each row may use the rows below it, never above. Highlighted = stage 1.</p>
+</div>
+<div class="card" style="flex:1;">
+<h3>Listen to events</h3>
+<p style="margin:0 0 24px;">These two never get called. Others announce what happened, and they react.</p>
+<div class="chips" style="margin:0 0 24px;"><p class="chip">notifications</p><p class="chip">audit</p></div>
+<p>“BookingRejected” → receptionist alerted. “ReceiptChanged” → history saved.</p>
+</div>
+</div>
+</section>
+</div></div>
+<p class="note"><b>4 / 15</b> Full diagram with every arrow: docs/architecture/02-modules.md. Spring Modulith also draws the real one from the code into backend/target/spring-modulith-docs.</p>
+<div class="slide"><div class="frame">
+<section id="monolith" class="accent">
+<p class="eyebrow">Senior lesson</p>
+<p class="big" style="max-width:1500px;">Knowing when not to use microservices is as valuable as knowing how.</p>
+<p class="lead" style="max-width:1400px;">One clinic, about ten users, and a receipt that touches three modules at once. One program with strict module walls gives the clean structure without eight deployments per sale.</p>
+</section>
+</div></div>
+<p class="note"><b>5 / 15</b> Decision record 0001 explains the trade-off in full. A well-bounded module can still become a service later if it ever needs to.</p>
+<div class="slide"><div class="frame">
+<section id="rules">
+<p class="eyebrow">Module rules</p>
+<h2>Four rules that keep the walls standing</h2>
+<div class="grid2">
+<div class="card"><p class="num">01 · Direction</p><h3>Dependencies point down</h3><p>No cycles. If billing needs scheduling and scheduling needs billing, one is in the wrong place.</p></div>
+<div class="card"><p class="num">02 · Events</p><h3>React, don’t reach in</h3><p>When A must react to B, B publishes an event and A listens. Scheduling never knows notifications exist.</p></div>
+<div class="card"><p class="num">03 · Ids</p><h3>Refer to other modules by id</h3><p>A receipt stores patientId, not a Patient object. Each table has exactly one owner.</p></div>
+<div class="card"><p class="num">04 · Size</p><h3>Keep “shared” tiny</h3><p>Anything with a business meaning belongs to a real module, not a junk drawer.</p></div>
+</div>
+<p class="foot"><b>ModularityTests</b> fails the build the moment code breaks a wall.</p>
+</section>
+</div></div>
+<p class="note"><b>6 / 15</b> These are the questions to ask before writing any new class: which module owns it, and does it add an arrow?</p>
+<div class="slide"><div class="frame">
+<section id="booking-life">
+<p class="eyebrow">Scheduling · state machine</p>
+<h2>A booking’s life</h2>
+<div class="flow">
+<p class="state">PENDING</p><p class="arrow">→</p><p class="state">CONFIRMED</p><p class="arrow">→</p><p class="state">ARRIVED</p><p class="arrow">→</p><p class="state">IN TREATMENT</p><p class="arrow">→</p><p class="state">COMPLETED</p>
+</div>
+<p style="margin:-24px 0 48px;">Booked by the dentist or with auto-accept on: starts at CONFIRMED. Walk-in: starts at ARRIVED. Finished early: the rest of the slot frees.</p>
+<div class="grid4">
+<div class="card"><h3>Rejected</h3><p>The dentist says no. The time frees and the receptionist is told.</p></div>
+<div class="card"><h3>Cancelled</h3><p>The time frees at once. Marked late if under 2 hours before the start.</p></div>
+<div class="card"><h3>Needs rescheduling</h3><p>The dentist changed hours over it. The receptionist moves it.</p></div>
+<div class="card"><h3>Running late</h3><p>Still in treatment after the planned end. The receptionist is warned.</p></div>
+</div>
+</section>
+</div></div>
+<p class="note"><b>7 / 15</b> Each arrow becomes one method on the Booking class, and each method refuses illegal moves, so a cancelled booking can never be completed. Full diagram: docs/architecture/05-states.md.</p>
+<div class="slide"><div class="frame">
+<section id="booking-flow">
+<p class="eyebrow">Scheduling · sequence</p>
+<h2>Booking into a dentist’s free time</h2>
+<table>
+<tr><th style="width:80px;">#</th><th style="width:300px;">Who</th><th>What happens</th></tr>
+<tr><td class="mono">1</td><td>Receptionist</td><td>Picks the patient, dentist, service and time.</td></tr>
+<tr><td class="mono">2</td><td>App</td><td>Checks the dentist works then: that date’s exception first, else the normal week.</td></tr>
+<tr><td class="mono">3</td><td>App</td><td>Checks for no overlap for the dentist or the patient, in one locked transaction.</td></tr>
+<tr><td class="mono">4</td><td>App</td><td>Auto-accept on → CONFIRMED. Off → PENDING, and the slot is held.</td></tr>
+<tr><td class="mono">5</td><td>Dentist</td><td>Accepts → CONFIRMED. Rejects → the slot frees.</td></tr>
+<tr><td class="mono">6</td><td>App</td><td>A rejection notifies the receptionist, who arranges a new time.</td></tr>
+</table>
+<div class="warn"><p><b>Race condition:</b> two receptionists, same slot, same second. Step 3’s lock is why only one of them wins.</p></div>
+</section>
+</div></div>
+<p class="note"><b>8 / 15</b> This is a classic interview topic. Without the lock both inserts succeed and the dentist is double-booked. Full sequence diagrams: docs/architecture/06-sequences.md.</p>
+<div class="slide"><div class="frame">
+<section id="availability">
+<p class="eyebrow">Scheduling · recurring rules</p>
+<h2>Working hours: a normal week, plus exceptions</h2>
+<div class="cards">
+<div class="card"><h3>Normal week</h3><p class="mono" style="font-size:26px;line-height:1.6;">Sun 10:00–14:00<br>Mon off<br>Tue 16:00–21:00</p><p style="margin-top:16px;">Stored once, repeats forever.</p></div>
+<div class="card"><h3>One-day change</h3><p class="mono" style="font-size:26px;line-height:1.6;">Sun 27 Dec<br>12:00–14:00 only</p><p style="margin-top:16px;">The next Sunday goes back to normal.</p></div>
+<div class="card"><h3>Permanent change</h3><p class="mono" style="font-size:26px;line-height:1.6;">From 1 Jan<br>Sun 09:00–13:00</p><p style="margin-top:16px;">Earlier dates keep the old hours.</p></div>
+</div>
+<div class="band">
+<p><b>To answer “Is Dr. Ahmed working now?”</b> → an exception for that date wins → otherwise the normal week that was in effect on that date. <b>Never rewrite the past.</b></p>
+</div>
+</section>
+</div></div>
+<p class="note"><b>9 / 15</b> Calendars, alarms and shift apps all use this pattern. Shortening a day over existing bookings shows a warning first, then marks those bookings as needing rescheduling.</p>
+<div class="slide"><div class="frame">
+<section id="money">
+<p class="eyebrow">Billing &amp; payroll · calculations</p>
+<h2>The money math, with the spec’s own numbers</h2>
+<div class="cards">
+<div class="card"><h3>Receipt</h3>
+<table class="money">
+<tr><td>Subtotal</td><td class="r">2,000.00</td></tr>
+<tr><td>Discount 10%</td><td class="r">−200.00</td></tr>
+<tr><td>Tax 14% (on 1,800)</td><td class="r">+252.00</td></tr>
+<tr class="total"><td>Total</td><td class="r">2,052.00</td></tr>
+</table></div>
+<div class="card"><h3>Monthly salary</h3>
+<table class="money">
+<tr><td>4 days × 5 h × 52 ÷ 12</td><td class="r">86.67 h</td></tr>
+<tr><td>Hour price (10,000 ÷ 86.67)</td><td class="r">115.38</td></tr>
+<tr><td>+6 h overtime</td><td class="r">+692.28</td></tr>
+<tr><td>−3 h missing</td><td class="r">−346.14</td></tr>
+<tr class="total"><td>Final</td><td class="r">10,346.14</td></tr>
+</table></div>
+</div>
+<p class="foot"><b>BigDecimal, never double.</b> Receipts are cancelled, never deleted. Prices and rates are copied when they’re used, so changing them later never changes old numbers.</p>
+</section>
+</div></div>
+<p class="note"><b>10 / 15</b> Rounding rule: keep full precision and round once at the end. Write a test with these exact examples before writing the code.</p>
+<div class="slide"><div class="frame">
+<section id="layers">
+<p class="eyebrow">Inside a module</p>
+<h2>Every module has the same four layers</h2>
+<table>
+<tr><th style="width:320px;">Layer</th><th style="width:420px;">Example (identity)</th><th>Must never</th></tr>
+<tr><td><b>Web</b>: HTTP in and out</td><td class="mono" style="font-size:24px;">AuthController</td><td>Hold business rules or touch repositories</td></tr>
+<tr><td><b>Application</b>: one method per use case</td><td class="mono" style="font-size:24px;">UserAdminService</td><td>Know anything about HTTP</td></tr>
+<tr><td><b>Domain</b>: the rules</td><td class="mono" style="font-size:24px;">User.assignAccess()</td><td>Depend on Spring, HTTP or SQL</td></tr>
+<tr><td><b>Persistence</b>: queries</td><td class="mono" style="font-size:24px;">UserRepository</td><td>Hold rules</td></tr>
+</table>
+<p class="foot">Tests follow the layers: <b>plain unit tests</b> for the domain, <b>Testcontainers</b> with real PostgreSQL for services and controllers.</p>
+</section>
+</div></div>
+<p class="note"><b>11 / 15</b> Requests flow down, never up. A rule inside User can’t be bypassed by a careless controller. That’s called a rich domain model.</p>
+<div class="slide"><div class="frame">
+<section id="deploy">
+<p class="eyebrow">Where it runs</p>
+<h2>One Docker package, two homes</h2>
+<div class="cards">
+<div class="card"><p class="num">Now · decided</p><h3>Trial on a clinic PC</h3>
+<div class="chips" style="margin:16px 0 24px;"><p class="chip">Caddy :443</p><p class="chip">Spring Boot</p><p class="chip">PostgreSQL</p></div>
+<p>Phones work on the clinic Wi-Fi only. Phone install and notifications need HTTPS, and backups must leave the PC. Both are still to decide.</p></div>
+<div class="card"><p class="num">Later · if they sign</p><h3>Rented server</h3>
+<div class="chips" style="margin:16px 0 24px;"><p class="chip">clinic-app.com</p><p class="chip">free HTTPS</p><p class="chip">off-site backups</p></div>
+<p>Dentists accept bookings from anywhere. Moving there means backing up the clinic PC’s database and restoring it on the server.</p></div>
+</div>
+<p class="foot">Only the <b>.env</b> file changes between the two. The database is never reachable from outside, only through the app.</p>
+</section>
+</div></div>
+<p class="note"><b>12 / 15</b> Caddy is the single front door: it serves the Angular files, forwards /api to Spring Boot, and handles the HTTPS certificate. Diagrams: docs/architecture/08-layers-and-deployment.md.</p>
+<div class="slide"><div class="frame">
+<section id="stage1">
+<p class="eyebrow">What we build first</p>
+<h2>Stage 1: the foundation, in 10 tested steps</h2>
+<div class="cards">
+<div class="card"><h3>Backend</h3><ol>
+<li>Skeleton + module check</li><li>Users, roles, lockout rules</li><li>Login with sessions</li><li>Admin user management</li><li>Clinic settings</li></ol></div>
+<div class="card"><h3>Frontend</h3><ol start="6">
+<li>Angular, Arabic/English, RTL, PWA</li><li>Login, guards, app shell</li><li>Users page</li><li>Settings page</li></ol></div>
+<div class="card"><h3>Package</h3><ol start="10">
+<li>Docker Compose + run-book</li></ol>
+<p style="margin-top:24px;">At the end: log in, switch to Arabic, create and deactivate users, all on a clinic PC.</p></div>
+</div>
+<p class="foot">Every step: <b>failing test first</b> → code → green → commit. Then stages 2–6: scheduling, patients, billing, inventory, payroll and expenses.</p>
+</section>
+</div></div>
+<p class="note"><b>13 / 15</b> The full plan with every test is in docs/superpowers/plans/2026-12-21-stage-1-foundation.md. Each later stage gets its own plan after we agree on that module’s design together.</p>
+<div class="slide"><div class="frame">
+<section id="learn">
+<p class="eyebrow">Your growth</p>
+<h2>What you’ll own by the end of stage 1</h2>
+<div class="grid4">
+<div class="card"><h3>Modular monolith</h3><p>Walls between modules, checked by a test.</p></div>
+<div class="card"><h3>Roles vs permissions</h3><p>What you are vs what you may do.</p></div>
+<div class="card"><h3>Sessions &amp; CSRF</h3><p>Why cookies, and how forged forms are stopped.</p></div>
+<div class="card"><h3>Brute-force defence</h3><p>Lock after 5 tries, and never reveal which usernames exist.</p></div>
+<div class="card"><h3>Soft delete &amp; invariants</h3><p>Deactivate, don’t delete. Never zero admins.</p></div>
+<div class="card"><h3>Flyway migrations</h3><p>Versioned schema changes, never edited.</p></div>
+<div class="card"><h3>TDD + Testcontainers</h3><p>Test first, against a real database.</p></div>
+<div class="card"><h3>i18n + RTL</h3><p>Every string in a file, and the layout flips.</p></div>
+</div>
+<p class="foot">All 30 concepts, and where each one lives in the code: <b class="mono">docs/architecture/09-concepts.md</b></p>
+</section>
+</div></div>
+<p class="note"><b>14 / 15</b> Test yourself: explain each card out loud in two sentences. If you can, you own it.</p>
+<div class="slide"><div class="frame">
+<section id="next" class="dark">
+<p class="eyebrow">Still open</p>
+<h2>Decisions we make together, when they come up</h2>
+<div class="grid2" style="gap:24px;">
+<div class="card"><p>Login style: <b style="color:#F7F8F5;">sessions recommended</b>, confirm before step 3</p></div>
+<div class="card"><p>How notifications reach phones</p></div>
+<div class="card"><p>HTTPS for the clinic trial</p></div>
+<div class="card"><p>Where the trial’s backups go</p></div>
+<div class="card"><p>Hosting after the trial</p></div>
+<div class="card"><p>Installments, after you talk to the doctor</p></div>
+</div>
+<p class="foot">Your map: <b class="mono">docs/architecture/</b>: 9 files, 23 diagrams. Open in VS Code and press Ctrl+Shift+V.</p>
+</section>
+</div></div>
+<p class="note"><b>15 / 15</b> Each decision gets a short record in docs/decisions: the question, the options, the choice and why.</p>
+<script>
+const fit = () => document.querySelectorAll('.slide').forEach(s => s.firstElementChild.style.transform = 'scale(' + s.clientWidth / 1920 + ')');
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

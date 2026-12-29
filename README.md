@@ -7,6 +7,7 @@ tools and supplies, payroll and expenses. Arabic and English, works on computers
 - Architecture diagrams: [docs/architecture/](docs/architecture/README.md)
 - Why things are the way they are: [docs/decisions/](docs/decisions/)
 - Plan and step-by-step road for the backend: [docs/guide/](docs/guide/) (open the files in a browser)
+- Early slides and the first design, kept as history: [docs/archive/](docs/archive/README.md)
 - **A finished backend to learn from, or to deliver:** [backend-complete/](backend-complete/README.md)
 
 **Built so far (stage 1):** login, users with several roles and grantable permissions, clinic settings,
