@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: dentistry
+  datasource:
+    # A database of its own, so your own backend and this one never mix their tables.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dentistry_complete}
+    username: ${DB_USERNAME:dentistry}
+    password: ${DB_PASSWORD:dentistry}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Send a date or time exactly as it is. Otherwise it goes through the time zone of this computer first, and the
+        # hour that is skipped when summer time starts comes out wrong.
+        type.java_time_use_direct_jdbc: true
+  servlet:
+    multipart:
+      # The logo is the only file anybody uploads.
+      max-file-size: 1MB
+      max-request-size: 2MB
+  modulith:
+    events:
+      # A finished event is removed from event_publication; an unfinished one is tried again after a restart.
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
+
+  jackson:
+    deserialization:
+      # 30.5 minutes is refused, instead of quietly becoming 30.
+      accept-float-as-int: false
+
+  mvc:
+    format:
+      # Dates in an address look like 2027-01-04, in every country.
+      date: iso
+
+server:
+  # Behind Caddy: trust its X-Forwarded-Proto so the refresh cookie is marked Secure over HTTPS.
+  forward-headers-strategy: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+dentistry:
+  bootstrap:
+    # Only used when the user table is empty (first start of a new install).
+    admin-username: ${ADMIN_USERNAME:}
+    admin-password: ${ADMIN_PASSWORD:}
+  jwt:
+    secret: ${JWT_SECRET:}
+  booking-watcher:
+    first-look: 30s
+    every: 60s
+  month-opener:
+    first-look: 10s
+    every: 1h

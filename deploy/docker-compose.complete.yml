@@ -1,0 +1,12 @@
+# Runs the finished reference backend (../backend-complete) instead of ../backend. From this folder:
+#   docker compose -f docker-compose.yml -f docker-compose.complete.yml up -d --build
+#
+# It has a name of its own, so it also gets a database of its own: the data of your own backend stays as it is.
+# Both use the ports 80 and 443, so stop the other one first (docker compose stop).
+name: dentistry-complete
+
+services:
+  backend:
+    build: ../backend-complete
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (at least 32 characters, see .env.example)}
